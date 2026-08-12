@@ -1,0 +1,81 @@
+# =============================================================================
+# تشغيل المشروع بالكامل محليًا بأمر واحد: docker compose up --build
+# - API:      http://localhost:5000  (Swagger على http://localhost:5000/swagger)
+# - Frontend: http://localhost:3000
+# - SQL Server: منفذ 1433 (لو حابب تتصل بيه من أداة خارجية زي Azure Data Studio)
+#
+# أول تشغيل بياخد وقت أطول (تحميل صور SQL Server + بناء الـ API/Frontend). الداتابيز والمايجريشنز
+# بتتظبط تلقائيًا لوحدها (Program.cs بيعمل db.Database.MigrateAsync() + DataSeeder عند الإقلاع).
+#
+# ده إعداد **تطوير/تجربة محلية** بس (ASPNETCORE_ENVIRONMENT=Development، حساب SuperAdmin افتراضي
+# admin@monsaedu.com / ChangeMe@12345 - راجع DataSeeder.cs). لأي نشر حقيقي غيّر القيم في .env
+# (خصوصًا Jwt__Secret وSuperAdmin__Password وMSSQL_SA_PASSWORD) وحدد ASPNETCORE_ENVIRONMENT=Production.
+# =============================================================================
+
+services:
+  sqlserver:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    container_name: monsaedu-sqlserver
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_SA_PASSWORD: ${MSSQL_SA_PASSWORD:-YourStrong!Passw0rd}
+      MSSQL_PID: Express
+    ports:
+      - "1433:1433"
+    volumes:
+      - sqlserver-data:/var/opt/mssql
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - >-
+          /opt/mssql-tools18/bin/sqlcmd -C -S localhost -U sa -P "$$MSSQL_SA_PASSWORD" -Q "SELECT 1" ||
+          /opt/mssql-tools/bin/sqlcmd -S localhost -U sa -P "$$MSSQL_SA_PASSWORD" -Q "SELECT 1"
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+    restart: unless-stopped
+
+  api:
+    build:
+      context: .
+      dockerfile: src/MonsaEdu.Api/Dockerfile
+    container_name: monsaedu-api
+    depends_on:
+      sqlserver:
+        condition: service_healthy
+    environment:
+      ASPNETCORE_ENVIRONMENT: ${ASPNETCORE_ENVIRONMENT:-Development}
+      ConnectionStrings__DefaultConnection: "Server=sqlserver;Database=MonsaEdu;User Id=sa;Password=${MSSQL_SA_PASSWORD:-YourStrong!Passw0rd};MultipleActiveResultSets=true;Encrypt=False;TrustServerCertificate=True;"
+      Jwt__Secret: ${JWT_SECRET:-c7B3+254TE4tYeIu1POJFrQvS7aeKefb481t2vhKtjs=}
+      Jwt__Issuer: MonsaEdu.Api
+      Jwt__Audience: MonsaEdu.Client
+      SuperAdmin__Email: ${SUPERADMIN_EMAIL:-}
+      SuperAdmin__Password: ${SUPERADMIN_PASSWORD:-}
+      Notifications__Email__Username: ${SMTP_USERNAME:-}
+      Notifications__Email__Password: ${SMTP_PASSWORD:-}
+    ports:
+      - "5000:8080"
+    volumes:
+      # الملفات المرفوعة (فيديوهات/صور) لازم تتخزن خارج الكونتينر عشان متتمسحش عند إعادة البناء
+      - api-uploads:/app/uploads
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        # لازم يطابق منفذ الـ api في الـ compose ده تحديدًا (5000) لأنه بيتحط جوه ملفات الـ build
+        # الثابتة وقت docker build - أي تغيير في المنفذ محتاج docker compose build --no-cache frontend
+        VITE_API_URL: ${VITE_API_URL:-http://localhost:5000/api}
+        VITE_SITE_URL: ${VITE_SITE_URL:-http://localhost:3000}
+    container_name: monsaedu-frontend
+    depends_on:
+      - api
+    ports:
+      - "3000:80"
+    restart: unless-stopped
+
+volumes:
+  sqlserver-data:
+  api-uploads:

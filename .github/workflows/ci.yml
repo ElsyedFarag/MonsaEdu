@@ -1,0 +1,63 @@
+# فحص تلقائي على كل push/PR على main: بناء الباك اند + تشغيل اختبارات Application layer،
+# وبناء وفحص الفرونت اند (TypeScript + Lint). ده مش نشر (Deploy) - بس تأكيد إن الكود بيبني
+# ويعدي اختباراته قبل الدمج، عشان محدش يدمج كود كاسر للـ main من غير ما حد يلاحظ يدوي.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  backend:
+    name: Backend (build + test)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+
+      - name: Restore
+        run: dotnet restore MonsaEdu.sln
+
+      - name: Build
+        run: dotnet build MonsaEdu.sln --no-restore --configuration Release
+
+      # اختبارات MonsaEdu.Application.Tests بتستخدم قاعدة بيانات EF Core InMemory (راجع
+      # TestDbContextFactory)، فمحتاجاش SQL Server حقيقي أو أي إعداد إضافي عشان تشتغل هنا
+      - name: Test
+        run: dotnet test MonsaEdu.sln --no-build --configuration Release --verbosity normal
+
+  frontend:
+    name: Frontend (typecheck + build)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      # npm run build بيشمل tsc -b (فحص الأنواع) قبل vite build - لو فيه أي خطأ TypeScript
+      # أو Build، الخطوة دي بتفشل وتوقف الـ CI
+      - name: Typecheck + build
+        env:
+          # قيم وهمية بس لازمة عشان vite build يخلص - مش القيم الحقيقية المستخدمة وقت النشر الفعلي
+          VITE_API_URL: https://api.example.com/api
+        run: npm run build

@@ -1,0 +1,10 @@
+User-agent: *
+Allow: /
+# الداشبورد بالكامل محمي بتسجيل دخول أصلًا وميتفهرسش (noIndex برضه على مستوى الصفحة نفسها -
+# راجع src/layouts/DashboardLayout.tsx) - الإضافة هنا طبقة حماية إضافية توفّر وقت الزحف
+# (Crawl Budget) لمحركات البحث على الصفحات العامة الفعلية بدل ما تحاول تدخل صفحات محمية.
+Disallow: /dashboard/
+Disallow: /reset-password
+
+# غيّر الدومين ده لدومين الإنتاج الفعلي وقت النشر (نفس قيمة VITE_SITE_URL في .env)
+Sitemap: https://example.com/sitemap.xml

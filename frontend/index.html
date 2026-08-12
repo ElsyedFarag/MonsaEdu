@@ -1,0 +1,67 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <!-- ألوان الهوية للمتصفح (شريط العنوان على أندرويد/شاشة البداية على iOS) - نفس قيم manifest -->
+    <meta name="theme-color" content="#14213D" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="منصة المعلّم" />
+    <meta name="mobile-web-app-capable" content="yes" />
+
+    <!--
+      العناوين والأوصاف هنا هي الافتراضي العام لأي صفحة (وللبوتات اللي مش بتنفّذ جافاسكريبت).
+      الصفحات الديناميكية (تفاصيل مادة، ملف مدرس..) بتستبدلها وقت التحميل عن طريق مكوّن <Seo/>
+      (راجع src/components/Seo.tsx) بعنوان/وصف/صورة مخصصة لمحتواها الفعلي.
+    -->
+    <title>منصة المعلّم — دروس خصوصية أونلاين</title>
+    <meta name="description" content="منصة تعليم إلكتروني للدروس الخصوصية: مواد، امتحانات، بث مباشر، ومتابعة أول بأول." />
+    <meta name="robots" content="index, follow" />
+
+    <!-- Open Graph (فيسبوك/واتساب/لينكدإن..) -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="منصة المعلّم" />
+    <meta property="og:title" content="منصة المعلّم — دروس خصوصية أونلاين" />
+    <meta property="og:description" content="منصة تعليم إلكتروني للدروس الخصوصية: مواد، امتحانات، بث مباشر، ومتابعة أول بأول." />
+    <meta property="og:image" content="/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:locale" content="ar_AR" />
+
+    <!-- Twitter/X Card -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="منصة المعلّم — دروس خصوصية أونلاين" />
+    <meta name="twitter:description" content="منصة تعليم إلكتروني للدروس الخصوصية: مواد، امتحانات، بث مباشر، ومتابعة أول بأول." />
+    <meta name="twitter:image" content="/og-image.png" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;600;700;800;900&family=Almarai:wght@300;400;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <script>
+      // بيتنفّذ قبل أي رندر عشان مايحصلش "وميض" لون أو اتجاه خاطئ (FOUC) لحظة تحميل الصفحة
+      (function () {
+        try {
+          var storedTheme = localStorage.getItem("monsaedu-theme");
+          var isDark = storedTheme ? storedTheme === "dark" : window.matchMedia("(prefers-color-scheme: dark)").matches;
+          if (isDark) document.documentElement.classList.add("dark");
+
+          var storedLang = localStorage.getItem("monsaedu-language");
+          var lang = storedLang === "en" ? "en" : "ar";
+          document.documentElement.lang = lang;
+          document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

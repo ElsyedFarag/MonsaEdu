@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  ده sitemap.xml ثابت (بيتبني وقت الـ build) بيغطي الصفحات الثابتة بس. صفحات المواد والمدرسين
+  ديناميكية وبتتغيّر باستمرار، فمش منطقي تتحط هنا كملف ثابت هيبقى قديم بسرعة.
+
+  للحصول على sitemap.xml كامل يشمل كل مادة منشورة ومدرس معتمد (مُحدّث تلقائيًا من قاعدة
+  البيانات في كل طلب)، وجّه سيرفر الفرونت اند مسار /sitemap.xml للباك اند بدل ما يقدّم الملف ده
+  مباشرة - راجع التعليق في src/MonsaEdu.Api/Controllers/SitemapController.cs لمثال Nginx.
+-->
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url>
+    <loc>/</loc>
+    <changefreq>daily</changefreq>
+    <priority>1.0</priority>
+  </url>
+  <url>
+    <loc>/register</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>/privacy-policy</loc>
+    <changefreq>yearly</changefreq>
+    <priority>0.2</priority>
+  </url>
+  <url>
+    <loc>/terms</loc>
+    <changefreq>yearly</changefreq>
+    <priority>0.2</priority>
+  </url>
+</urlset>

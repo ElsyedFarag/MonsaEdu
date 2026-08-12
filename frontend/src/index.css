@@ -1,0 +1,108 @@
+@import "tailwindcss";
+
+/*
+  نظام الهوية البصرية لمنصة "المعلّم":
+  - ink: الأزرق الداكن الأساسي (بدل الأسود البحت) للخلفيات الغامقة والعناوين
+  - paper: خلفية ورقية دافئة للمحتوى (بدل الأبيض البحت)
+  - surface: خلفية العناصر المرتفعة (بطاقات، قوائم منسدلة، مودالز) - تساوي أبيض في الوضع النهاري
+  - marker: أصفر-برتقالي "الهايلايتر" - اللون المميز الوحيد، يُستخدم بحرص
+  - pine: أخضر مطفي للنجاح/البث المباشر/الحالة الإيجابية
+  - clay: أحمر-برتقالي للتنبيهات والمواعيد النهائية
+  - slate: رمادي محايد للنصوص الثانوية
+  - ink-solid: نفس قيمة ink الأصلية دايمًا، بتتستخدم بس لما النص فوق خلفية marker/pine/clay
+    الثابتة عشان يفضل التباين سليم في الوضع الليلي (مش زي ink العادي اللي بينعكس)
+
+  دعم الوضع الليلي (Dark Mode):
+  التوكنز دي بتتغيّر قيمتها لما يبقى فيه class="dark" على <html> (بيتحكم فيه ThemeProvider
+  في lib/theme/ThemeContext.tsx). عشان معظم الكومبوننتس بتستخدم التوكنز دي بدل الألوان الصريحة،
+  الوضع الليلي بيتفعّل تلقائيًا في كل حتة من غير ما نحتاج نضيف "dark:" لكل كلاس في المشروع.
+*/
+@theme {
+  --font-display: "Cairo", ui-sans-serif, system-ui, sans-serif;
+  --font-body: "Almarai", ui-sans-serif, system-ui, sans-serif;
+
+  --color-ink: #14213d;
+  --color-ink-light: #1f3157;
+  --color-ink-solid: #14213d;
+  --color-paper: #fbf8f2;
+  --color-paper-dim: #f2ede1;
+  --color-surface: #ffffff;
+  --color-marker: #f2a93c;
+  --color-marker-dark: #d88f22;
+  --color-pine: #1f6f5c;
+  --color-pine-light: #e6f2ef;
+  --color-clay: #d9532b;
+  --color-clay-light: #fbeae4;
+  --color-slate: #6b7280;
+}
+
+:root.dark {
+  --color-ink: #e9edf5;
+  --color-ink-light: #ffffff;
+  --color-paper: #10151f;
+  --color-paper-dim: #161d2b;
+  --color-surface: #1b2333;
+  --color-pine-light: #16302a;
+  --color-clay-light: #3a2019;
+  --color-slate: #98a2b8;
+}
+
+/* تهدئة الألوان القوية شوية في الوضع الليلي عشان ميحصلش وهج زيادة عن اللزوم */
+:root.dark {
+  --color-marker: #e2a04f;
+  --color-pine: #4ea690;
+  --color-clay: #e2735a;
+}
+
+html {
+  font-family: var(--font-body);
+}
+
+html.dark {
+  color-scheme: dark;
+}
+
+body {
+  background-color: var(--color-paper);
+  color: var(--color-ink);
+  transition: background-color 150ms ease, color 150ms ease;
+}
+
+h1, h2, h3, h4, .font-display {
+  font-family: var(--font-display);
+}
+
+/* عنصر التوقيع البصري للمنصة: خط "الهايلايتر" تحت العناوين المهمة، بيحاكي فكرة تظليل درس أو فقرة أثناء المذاكرة */
+.highlight-mark {
+  position: relative;
+  display: inline-block;
+  z-index: 0;
+}
+.highlight-mark::after {
+  content: "";
+  position: absolute;
+  inset-inline: -0.15em;
+  bottom: 0.05em;
+  height: 0.34em;
+  background: var(--color-marker);
+  opacity: 0.55;
+  border-radius: 2px 6px 3px 7px / 4px 2px 5px 3px;
+  z-index: -1;
+  transform: rotate(-0.6deg);
+}
+
+/* منع القفشة البصرية عند التنقل بالكيبورد */
+:focus-visible {
+  outline: 3px solid var(--color-marker);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
