@@ -32,12 +32,12 @@ export function Navbar() {
 
   return (
     <header
-      className={`sticky top-0 z-30 border-b border-ink/10 bg-paper/95 backdrop-blur-sm transition-shadow duration-300 [will-change:backdrop-filter] [transform:translateZ(0)] ${
+      className={`sticky top-0 z-30 border-b border-ink/10 bg-paper/95 backdrop-blur-sm transition-shadow duration-300 ${
         isScrolled ? "shadow-sm shadow-ink/5" : ""
       }`}
     >
       <nav
-        className={`mx-auto flex max-w-6xl items-center justify-between gap-4 px-6 ${
+        className={`mx-auto flex max-w-6xl items-center justify-between gap-4 px-6 transition-[padding] duration-300 ${
           isScrolled ? "py-2.5" : "py-4"
         }`}
       >

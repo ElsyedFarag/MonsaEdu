@@ -9,6 +9,7 @@ using MonsaEdu.Application.Common.Services;
 using MonsaEdu.Application.Jobs;
 using MonsaEdu.Infrastructure.Ai;
 using MonsaEdu.Infrastructure.Caching;
+using MonsaEdu.Infrastructure.Files;
 using MonsaEdu.Infrastructure.Identity;
 using MonsaEdu.Infrastructure.Invoicing;
 using MonsaEdu.Infrastructure.Notifications;
@@ -45,6 +46,8 @@ public static class DependencyInjection
 
         services.Configure<PaymentGatewaySettings>(configuration.GetSection("PaymentGateway"));
         services.AddScoped<IPaymentGatewayClient, PaymobGatewayClient>();
+
+        services.AddSingleton<IImageProcessingService, ImageProcessingService>();
 
         services.Configure<FileStorageSettings>(configuration.GetSection("FileStorage"));
         var storageProvider = configuration.GetValue<string>("FileStorage:Provider") ?? "Local";

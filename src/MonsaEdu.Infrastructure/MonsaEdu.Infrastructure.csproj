@@ -25,6 +25,10 @@
 		<!-- كاش موزّع (Distributed Cache) اختياري عبر Redis - راجع Caching/RedisCacheService.cs
 		     ونفس التنويه بتاع S3: مكتبة معروفة ومستقرة لكن ما اتجربتش فعليًا مقابل سيرفر حقيقي هنا -->
 		<PackageReference Include="StackExchange.Redis" Version="3.1.11" />
+		<!-- تصغير/ضغط صور الغلاف والبروفايل قبل التخزين (راجع ImageProcessingService) - بيمنع
+		     رفع صور بأبعاد أصلية ضخمة (ممكن توصل لعدة آلاف بكسل) وعرضها في كروت صغيرة بالفرونت
+		     إند، اللي كان بيسبب بطء/تقطيع ملحوظ في تحميل ورندر صفحة الكورسات -->
+		<PackageReference Include="SixLabors.ImageSharp" Version="4.1.0" />
 	</ItemGroup>
 	<ItemGroup>
 		<ProjectReference Include="..\MonsaEdu.Application\MonsaEdu.Application.csproj" />

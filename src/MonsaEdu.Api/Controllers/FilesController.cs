@@ -25,9 +25,27 @@ public class FilesController : ControllerBase
         ["exam-answer"] = (5 * 1024 * 1024, new[] { ".jpg", ".jpeg", ".png", ".webp" }),
     };
 
-    private readonly IFileStorageService _storage;
+    // الأغراض اللي دايمًا صورة (مفيش مستندات/فيديوهات) - دي بس اللي بنعدّي عليها خطوة التصغير.
+    // "lesson-file" مستبعد عمدًا لأنه بيقبل صور ومستندات مع بعض (PDF/Word/Excel)، والتصغير
+    // مبيعملش حاجة لغير الصور أصلًا فمفيش ضرر لو ضفناه، لكن سيبناه زي ما هو حاليًا تبسيطًا للنطاق.
+    private static readonly HashSet<string> ImagePurposes = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "course-cover", "profile-image", "exam-answer",
+    };
 
-    public FilesController(IFileStorageService storage) => _storage = storage;
+    // أقصى بعد (عرض أو ارتفاع) بعد التصغير - 1600 بكسل كفاية جدًا حتى لو الصورة اتعرضت full-width
+    // على شاشة عريضة، وأصغر بكتير من الصور اللي بترفع مباشرة من كاميرا موبايل (غالبًا 3000+ بكسل)
+    private const int MaxImageDimension = 1600;
+    private const int JpegQuality = 78;
+
+    private readonly IFileStorageService _storage;
+    private readonly IImageProcessingService _imageProcessing;
+
+    public FilesController(IFileStorageService storage, IImageProcessingService imageProcessing)
+    {
+        _storage = storage;
+        _imageProcessing = imageProcessing;
+    }
 
     public record UploadFileResult(string Url);
 
@@ -72,8 +90,29 @@ public class FilesController : ControllerBase
             return BadRequest("محتوى الملف لا يطابق نوعه المُعلن. تأكد إنك بترفع ملف سليم من النوع المسموح.");
 
         await using var stream = file.OpenReadStream();
-        var url = await _storage.UploadAsync(stream, file.FileName, file.ContentType, purpose);
+        var contentType = file.ContentType;
+        Stream uploadStream = stream;
+        MemoryStream? resizedStream = null;
 
-        return Ok(new UploadFileResult(url));
+        // تصغير الصورة قبل التخزين لأغراض صور الكارت/البروفايل (راجع ImageProcessingService) -
+        // بيمنع تخزين وتحميل صور بأبعاد أصلية ضخمة في أماكن العرض الصغيرة (كارت كورس، صورة بروفايل)
+        if (ImagePurposes.Contains(purpose))
+        {
+            var processed = await _imageProcessing.ResizeIfImageAsync(stream, contentType, MaxImageDimension, JpegQuality);
+            resizedStream = processed.Content as MemoryStream;
+            uploadStream = processed.Content;
+            contentType = processed.ContentType;
+        }
+
+        try
+        {
+            var url = await _storage.UploadAsync(uploadStream, file.FileName, contentType, purpose);
+            return Ok(new UploadFileResult(url));
+        }
+        finally
+        {
+            if (resizedStream is not null)
+                await resizedStream.DisposeAsync();
+        }
     }
 }

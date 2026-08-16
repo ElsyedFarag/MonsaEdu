@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { motion, useReducedMotion, type Variants } from "motion/react";
 import {
   BookOpen,
   ChevronDown,
@@ -29,7 +28,6 @@ import { Button } from "../../components/ui/Button";
 import { Input } from "../../components/ui/Input";
 import { Select } from "../../components/ui/Select";
 import { Seo } from "../../components/Seo";
-import { useLanguage } from "../../lib/i18n/useLanguage";
 
 function StarRating({ rating }: { rating: number }) {
   return (
@@ -41,160 +39,48 @@ function StarRating({ rating }: { rating: number }) {
   );
 }
 
-// نفس شكل ".highlight-mark" المستخدم في باقي صفحات المنصة (عنوان صفحة تسجيل الدخول،
-// الشروط، إلخ) - بس النسخة دي بترسم نفسها زي ضربة قلم تظليل حقيقية بدل ما تظهر جاهزة، لأنها
-// أول حاجة "حية" الزائر بيشوفها في الصفحة. مش بنلمس .highlight-mark::after الأصلية (بتفضل
-// ثابتة في باقي الصفحات) عشان الحركة دي تفضل محصورة في لحظة الهيرو بس.
-function HeroHighlightWord({ children }: { children: React.ReactNode }) {
-  const { language } = useLanguage();
-  const isRtl = language === "ar";
-  const shouldReduceMotion = useReducedMotion();
-
-  return (
-    <span className="relative z-0 inline-block">
-      <motion.span
-        aria-hidden="true"
-        className="absolute -z-10"
-        style={{
-          insetInlineStart: "-0.15em",
-          insetInlineEnd: "-0.15em",
-          bottom: "0.05em",
-          height: "0.34em",
-          background: "var(--color-marker)",
-          opacity: 0.55,
-          borderRadius: "2px 6px 3px 7px / 4px 2px 5px 3px",
-          rotate: -0.6,
-          transformOrigin: isRtl ? "right center" : "left center",
-        }}
-        initial={{ scaleX: 0 }}
-        animate={{ scaleX: 1 }}
-        transition={
-          shouldReduceMotion
-            ? { duration: 0.01 }
-            : { duration: 0.7, delay: 0.65, ease: [0.65, 0, 0.35, 1] }
-        }
-      />
-      {children}
-    </span>
-  );
-}
-
 // معاينة بصرية لكارت درس - عنصر التوقيع البصري في الهيرو، مش صورة استوك ولا شكل عام: بتحاكي
 // نفس منطق كروت الكورسات الحقيقية في المنصة (badge المرحلة، اسم المدرس، التقييم) عشان الزائر
-// يشوف من أول ثانية شكل المنتج الفعلي، مش وعد تسويقي مجرد.
-// كل الحركات هنا مبنية على مكتبة motion (transform/opacity بس، compositor-only)، وبتحترم
-// إعداد "تقليل الحركة" عن طريق useReducedMotion - لو مفعّل بنوقف التعويم المستمر ونخلي
-// الدخول فوري تقريبًا، عشان مكتبة motion بتستخدم Web Animations API مباشرة ومش بتتأثر
-// بقاعدة prefers-reduced-motion العامة في index.css (اللي بتتحكم بس في CSS transitions/animations).
+// يشوف من أول ثانية شكل المنتج الفعلي، مش وعد تسويقي مجرد
 function HeroLessonMockup() {
   const { t } = useTranslation();
-  const { language } = useLanguage();
-  const isRtl = language === "ar";
-  const shouldReduceMotion = useReducedMotion();
-
-  const floatTransition = shouldReduceMotion
-    ? { duration: 0.01 }
-    : { duration: 4.5, repeat: Infinity, ease: "easeInOut" as const };
-  const badgeFloatTransition = shouldReduceMotion
-    ? { duration: 0.01 }
-    : { duration: 3.6, repeat: Infinity, ease: "easeInOut" as const, delay: 0.4 };
-
   return (
     <div className="relative mx-auto w-full max-w-sm select-none py-4" aria-hidden="true">
-      <motion.div
-        animate={shouldReduceMotion ? undefined : { y: [0, -8, 0] }}
-        transition={floatTransition}
-      >
-        {/* كارت خلفي مائل - بيوحي بوجود مكتبة دروس كاملة ورا الكارت الأساسي، بيدخل بحركة بسيطة
-            قبل الكارت الأساسي عشان يدّي إحساس "تكديس" الكروت فوق بعض */}
-        <motion.div
-          className="absolute inset-x-6 top-6 h-56 rounded-2xl bg-paper/10 ring-1 ring-paper/10"
-          initial={{ opacity: 0, y: 10, rotate: 0 }}
-          animate={{ opacity: 1, y: 0, rotate: 6 }}
-          transition={{ duration: 0.6, delay: shouldReduceMotion ? 0 : 0.08, ease: [0.16, 1, 0.3, 1] }}
-        />
-        <motion.div
-          className="absolute inset-x-3 top-3 h-56 rounded-2xl bg-paper/15 ring-1 ring-paper/10"
-          initial={{ opacity: 0, y: 10, rotate: 0 }}
-          animate={{ opacity: 1, y: 0, rotate: -3 }}
-          transition={{ duration: 0.6, delay: shouldReduceMotion ? 0 : 0.18, ease: [0.16, 1, 0.3, 1] }}
-        />
+      {/* كارت خلفي مائل - بيوحي بوجود مكتبة دروس كاملة ورا الكارت الأساسي */}
+      <div className="absolute inset-x-6 top-6 h-56 rotate-6 rounded-2xl bg-paper/10 ring-1 ring-paper/10" />
+      <div className="absolute inset-x-3 top-3 h-56 -rotate-3 rounded-2xl bg-paper/15 ring-1 ring-paper/10" />
 
-        {/* الكارت الأساسي */}
-        <motion.div
-          className="relative overflow-hidden rounded-2xl bg-surface shadow-xl shadow-ink/20 ring-1 ring-ink/5"
-          initial={{ opacity: 0, y: 18, scale: 0.97 }}
-          animate={{ opacity: 1, y: 0, scale: 1 }}
-          transition={{ duration: 0.6, delay: shouldReduceMotion ? 0 : 0.26, ease: [0.16, 1, 0.3, 1] }}
-        >
-          <div className="relative flex h-32 items-center justify-center bg-ink">
-            <div className="flex h-12 w-12 items-center justify-center rounded-full bg-paper/95">
-              <Play className="h-5 w-5 fill-ink text-ink" />
-            </div>
-            <span className="absolute top-3 start-3 inline-flex items-center gap-1.5 rounded-full bg-clay px-2.5 py-1 text-xs font-bold text-white">
-              <Radio className="h-3 w-3 animate-pulse" />
-              {t("home.heroMockup.liveNow")}
-            </span>
+      {/* الكارت الأساسي */}
+      <div className="relative overflow-hidden rounded-2xl bg-surface shadow-xl shadow-ink/20 ring-1 ring-ink/5">
+        <div className="relative flex h-32 items-center justify-center bg-ink">
+          <div className="flex h-12 w-12 items-center justify-center rounded-full bg-paper/95">
+            <Play className="h-5 w-5 fill-ink text-ink" />
           </div>
-          <div className="p-4">
-            <p className="font-display text-sm font-bold leading-snug text-ink">{t("home.heroMockup.lessonTitle")}</p>
-            <div className="mt-2 flex items-center gap-1.5 text-xs text-slate">
-              <GraduationCap className="h-3.5 w-3.5" />
-              {t("home.heroMockup.teacherName")}
-            </div>
-            <div className="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-ink/10">
-              <motion.div
-                className="h-full w-2/3 rounded-full bg-pine"
-                style={{ transformOrigin: isRtl ? "right center" : "left center" }}
-                initial={{ scaleX: 0 }}
-                animate={{ scaleX: 1 }}
-                transition={{ duration: 1, delay: shouldReduceMotion ? 0 : 0.7, ease: [0.16, 1, 0.3, 1] }}
-              />
-            </div>
-            <p className="mt-1.5 text-xs text-slate">{t("home.heroMockup.progressLabel")}</p>
+          <span className="absolute top-3 start-3 inline-flex items-center gap-1.5 rounded-full bg-clay px-2.5 py-1 text-xs font-bold text-white">
+            <Radio className="h-3 w-3 animate-pulse" />
+            {t("home.heroMockup.liveNow")}
+          </span>
+        </div>
+        <div className="p-4">
+          <p className="font-display text-sm font-bold leading-snug text-ink">{t("home.heroMockup.lessonTitle")}</p>
+          <div className="mt-2 flex items-center gap-1.5 text-xs text-slate">
+            <GraduationCap className="h-3.5 w-3.5" />
+            {t("home.heroMockup.teacherName")}
           </div>
-        </motion.div>
-      </motion.div>
+          <div className="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-ink/10">
+            <div className="h-full w-2/3 rounded-full bg-pine" />
+          </div>
+          <p className="mt-1.5 text-xs text-slate">{t("home.heroMockup.progressLabel")}</p>
+        </div>
+      </div>
 
-      {/* شارة عائمة صغيرة بتلمّح لباقي المزايا (معاينة مجانية) من غير ما تتصادم بصريًا مع الكارت
-          الأساسي - بتتعوّم بإيقاع مختلف شوية عن الكارت (تايمنج وdelay مختلفين) عشان تدّي إحساس
-          عمق/parallax خفيف بدل ما تتحرك مع الكارت بالظبط زي حاجة واحدة صلدة */}
-      <motion.div
-        className="absolute -bottom-2 -start-4 flex items-center gap-1.5 rounded-full bg-marker px-3 py-1.5 text-xs font-bold text-ink-solid shadow-lg"
-        initial={{ opacity: 0, scale: 0.6 }}
-        animate={
-          shouldReduceMotion
-            ? { opacity: 1, scale: 1 }
-            : { opacity: 1, scale: 1, y: [0, -5, 0], rotate: [0, -1.5, 0] }
-        }
-        transition={
-          shouldReduceMotion
-            ? { duration: 0.01 }
-            : {
-                opacity: { duration: 0.5, delay: 0.55, ease: [0.34, 1.56, 0.64, 1] },
-                scale: { duration: 0.5, delay: 0.55, ease: [0.34, 1.56, 0.64, 1] },
-                y: badgeFloatTransition,
-                rotate: badgeFloatTransition,
-              }
-        }
-      >
+      {/* شارة عائمة صغيرة بتلمّح لباقي المزايا (معاينة مجانية) من غير ما تتصادم بصريًا مع الكارت الأساسي */}
+      <div className="absolute -bottom-2 -start-4 flex items-center gap-1.5 rounded-full bg-marker px-3 py-1.5 text-xs font-bold text-ink-solid shadow-lg">
         <StarRating rating={5} />
-      </motion.div>
+      </div>
     </div>
   );
 }
-
-// حركة دخول متتابعة (stagger) لعناصر نص الهيرو - كل عنصر بيظهر شوية بعد اللي قبله بدل
-// ما يطلعوا كلهم فجأة مرة واحدة
-const heroContainerVariants: Variants = {
-  hidden: {},
-  visible: { transition: { staggerChildren: 0.09, delayChildren: 0.02 } },
-};
-
-const heroItemVariants: Variants = {
-  hidden: { opacity: 0, y: 14 },
-  visible: { opacity: 1, y: 0, transition: { duration: 0.6, ease: [0.16, 1, 0.3, 1] } },
-};
 
 export function HomePage() {
   const { t } = useTranslation();
@@ -278,63 +164,34 @@ export function HomePage() {
       .finally(() => setIsLoading(false));
   }, [gradeId, subjectId, search]);
 
-  const shouldReduceMotion = useReducedMotion();
-
   return (
     <div>
       <Seo title={t("home.heroTitle1")} description={t("home.heroSubtitle")} />
       {/* Hero */}
       <section className="relative overflow-hidden bg-ink px-6 py-20 text-paper sm:py-24">
-        {/* لمسة نسيج خفيفة في خلفية الهيرو بس (شعاعين باهتين من لون المارِكر) - بيتحركوا ببطء
-            شديد عن طريق motion (transform بس)، تكسر رتابة اللون الغامق الصلد من غير ما تنافس
-            النص أو تحتاج صورة خارجية */}
-        <motion.div
+        {/* لمسة نسيج خفيفة في خلفية الهيرو بس (شعاعين باهتين من لون المارِكر) - تكسر رتابة اللون
+            الغامق الصلد من غير ما تنافس النص أو تحتاج صورة خارجية */}
+        <div
           className="pointer-events-none absolute inset-0 opacity-[0.15]"
-          style={{ background: "radial-gradient(ellipse 600px 400px at 15% 20%, var(--color-marker), transparent)" }}
-          animate={shouldReduceMotion ? undefined : { x: ["0%", "3%", "0%"], y: ["0%", "4%", "0%"], scale: [1, 1.08, 1] }}
-          transition={{ duration: 14, repeat: Infinity, ease: "easeInOut" }}
+          style={{
+            background:
+              "radial-gradient(ellipse 600px 400px at 15% 20%, var(--color-marker), transparent), radial-gradient(ellipse 500px 350px at 85% 80%, var(--color-pine), transparent)",
+          }}
         />
-        <motion.div
-          className="pointer-events-none absolute inset-0 opacity-[0.15]"
-          style={{ background: "radial-gradient(ellipse 500px 350px at 85% 80%, var(--color-pine), transparent)" }}
-          animate={shouldReduceMotion ? undefined : { x: ["0%", "-4%", "0%"], y: ["0%", "-3%", "0%"], scale: [1, 1.1, 1] }}
-          transition={{ duration: 16, repeat: Infinity, ease: "easeInOut" }}
-        />
-        <motion.div
-          className="relative mx-auto grid max-w-6xl items-center gap-12 lg:grid-cols-[1.1fr_0.9fr]"
-          initial="hidden"
-          animate="visible"
-          variants={shouldReduceMotion ? undefined : heroContainerVariants}
-        >
+        <div className="relative mx-auto grid max-w-6xl items-center gap-12 lg:grid-cols-[1.1fr_0.9fr]">
           <div className="text-center lg:text-start">
-            <motion.span
-              className="mb-5 inline-flex items-center gap-1.5 rounded-full bg-paper/10 px-3.5 py-1.5 text-xs font-bold text-paper/90 ring-1 ring-paper/15"
-              variants={shouldReduceMotion ? undefined : heroItemVariants}
-            >
+            <span className="mb-5 inline-flex items-center gap-1.5 rounded-full bg-paper/10 px-3.5 py-1.5 text-xs font-bold text-paper/90 ring-1 ring-paper/15">
               <GraduationCap className="h-3.5 w-3.5 text-marker" />
               {t("home.heroEyebrow")}
-            </motion.span>
-            <motion.h1
-              className="font-display text-4xl font-black leading-tight sm:text-5xl"
-              variants={shouldReduceMotion ? undefined : heroItemVariants}
-            >
+            </span>
+            <h1 className="font-display text-4xl font-black leading-tight sm:text-5xl">
               {t("home.heroTitle1")}
               <br />
-              <HeroHighlightWord>
-                <span className="text-marker">{t("home.heroTitle2")}</span>
-              </HeroHighlightWord>
-            </motion.h1>
-            <motion.p
-              className="mx-auto mt-6 max-w-xl text-lg text-paper/80 lg:mx-0"
-              variants={shouldReduceMotion ? undefined : heroItemVariants}
-            >
-              {t("home.heroSubtitle")}
-            </motion.p>
+              <span className="highlight-mark text-marker">{t("home.heroTitle2")}</span>
+            </h1>
+            <p className="mx-auto mt-6 max-w-xl text-lg text-paper/80 lg:mx-0">{t("home.heroSubtitle")}</p>
 
-            <motion.div
-              className="mt-8 flex flex-col items-center gap-3 sm:flex-row sm:justify-center lg:justify-start"
-              variants={shouldReduceMotion ? undefined : heroItemVariants}
-            >
+            <div className="mt-8 flex flex-col items-center gap-3 sm:flex-row sm:justify-center lg:justify-start">
               <Link to="/register">
                 <Button variant="secondary" size="lg">
                   {t("home.heroCtaPrimary")}
@@ -347,12 +204,9 @@ export function HomePage() {
               >
                 {t("home.heroCtaSecondary")}
               </button>
-            </motion.div>
+            </div>
 
-            <motion.p
-              className="mt-6 text-sm text-paper/60"
-              variants={shouldReduceMotion ? undefined : heroItemVariants}
-            >
+            <p className="mt-6 text-sm text-paper/60">
               {t("home.alreadyHaveAccount")}{" "}
               <Link to="/login" className="font-bold text-paper underline decoration-marker/60 underline-offset-4 hover:text-marker">
                 {t("nav.login")}
@@ -364,11 +218,11 @@ export function HomePage() {
               >
                 {t("home.heroBecomeTeacher")}
               </Link>
-            </motion.p>
+            </p>
           </div>
 
           <HeroLessonMockup />
-        </motion.div>
+        </div>
       </section>
 
       <PlatformStatsStrip />

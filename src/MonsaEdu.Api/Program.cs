@@ -358,6 +358,15 @@ app.UseStaticFiles(new StaticFileOptions
     // ⚠️ بنبدأ من provider جديد افتراضي (فيه كل الأنواع المعروفة زي jpg/png/pdf/mp4...) ونضيفله
     // بس - مش بنستبدله بالكامل، وإلا هنكسر Content-Type لكل الملفات التانية المرفوعة قبل كده
     ContentTypeProvider = CreateStaticFileContentTypeProvider(),
+    OnPrepareResponse = ctx =>
+    {
+        // كل ملف مرفوع (راجع LocalDiskFileStorageService.UploadAsync) بيتخزن باسم فريد
+        // (Guid.NewGuid) مرة واحدة وميتغيّرش بعد كده - استبدال صورة الغلاف مثلًا بيرفع ملف
+        // جديد بـ URL جديد، مش بيعدّل نفس الملف القديم. يعني تخزين طويل الأمد (Cache-Control:
+        // immutable) آمن 100%: المتصفح مش هيحتاج يعيد تحميل نفس رابط الصورة تاني أبدًا، وده
+        // بيلغي إعادة تحميل صور الكورسات/البروفايل من الصفر في كل زيارة للصفحة الرئيسية
+        ctx.Context.Response.Headers.CacheControl = "public, max-age=31536000, immutable";
+    },
 });
 app.UseCors("DefaultCors");
 app.UseAuthentication();
