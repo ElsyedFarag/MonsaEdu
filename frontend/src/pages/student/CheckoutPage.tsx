@@ -94,14 +94,14 @@ export function CheckoutPage() {
       <Card className="mt-6 p-6">
         {!invoice ? (
           <form onSubmit={handleInitiate} className="flex flex-col gap-4">
-            <Select label={t("checkout.subscriptionLength")} value={planId} onChange={(e) => setPlanId(e.target.value)} required>
+            <Select label={t("checkout.subscriptionLength")} name="subscriptionLength" value={planId} onChange={(e) => setPlanId(e.target.value)} required>
               {plans.map((p) => (
                 <option key={p.id} value={p.id}>
                   {p.name}
                 </option>
               ))}
             </Select>
-            <Select label={t("checkout.paymentMethod")} value={method} onChange={(e) => setMethod(e.target.value as PaymentMethod)}>
+            <Select label={t("checkout.paymentMethod")} name="paymentMethod" value={method} onChange={(e) => setMethod(e.target.value as PaymentMethod)}>
               {methods.map((m) => (
                 <option key={m.method} value={m.method}>
                   {m.displayNameAr || t(`paymentMethods.${m.method}`)}
@@ -113,7 +113,7 @@ export function CheckoutPage() {
                 {methods.find((m) => m.method === method)?.instructions}
               </p>
             )}
-            <Input label={t("checkout.couponCode")} value={couponCode} onChange={(e) => setCouponCode(e.target.value)} />
+            <Input label={t("checkout.couponCode")} name="couponCode" value={couponCode} onChange={(e) => setCouponCode(e.target.value)} />
 
             {walletBalance > 0 && (
               <label className="flex items-center gap-3 rounded-lg border border-ink/10 bg-ink/5 px-4 py-3 text-sm font-bold text-ink">

@@ -122,7 +122,7 @@ function ProfileInfoCard({ profile, onSaved }: { profile: MyProfile; onSaved: (p
           </div>
         </div>
 
-        <Input label={t("profile.fullName")} value={fullName} onChange={(e) => setFullName(e.target.value)} required />
+        <Input label={t("profile.fullName")} name="fullName" value={fullName} onChange={(e) => setFullName(e.target.value)} required />
 
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <div>
@@ -198,7 +198,7 @@ function ChangePasswordCard() {
         )}
 
         <Input
-          label={t("profile.currentPassword")}
+          label={t("profile.currentPassword")} name="currentPassword"
           type="password"
           value={currentPassword}
           onChange={(e) => setCurrentPassword(e.target.value)}
@@ -206,7 +206,7 @@ function ChangePasswordCard() {
           autoComplete="current-password"
         />
         <Input
-          label={t("profile.newPassword")}
+          label={t("profile.newPassword")} name="newPassword"
           type="password"
           value={newPassword}
           onChange={(e) => setNewPassword(e.target.value)}
@@ -410,14 +410,14 @@ function DeleteAccountCard() {
       ) : (
         <form onSubmit={handleDelete} className="space-y-4">
           <Input
-            label={t("profile.deleteAccountPasswordLabel")}
+            label={t("profile.deleteAccountPasswordLabel")} name="deleteAccountPasswordLabel"
             type="password"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             autoComplete="current-password"
           />
           <Input
-            label={t("profile.deleteAccountConfirmPrompt")}
+            label={t("profile.deleteAccountConfirmPrompt")} name="deleteAccountConfirmPrompt"
             value={confirmText}
             onChange={(e) => setConfirmText(e.target.value)}
           />

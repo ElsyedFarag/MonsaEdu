@@ -1,25 +1,42 @@
-import type { MouseEvent } from "react";
+import { memo, type MouseEvent } from "react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { BookOpen, Heart, User2 } from "lucide-react";
-import type { CourseListItem } from "../types/course";
 import { Card } from "./ui/Card";
 import { Badge } from "./ui/Badge";
 import { StarRating } from "./ui/StarRating";
 import { useAuth } from "../lib/auth/useAuth";
 import { useWishlist } from "../lib/wishlist/useWishlist";
 
-export function CourseCard({ course }: { course: CourseListItem }) {
+// Pick بدل استيراد CourseListItem كامل - عشان CourseCard يقدر يترندر أي شكل بيانات فيه نفس
+// الحقول دي (زي FeaturedCourse بتاع قسم "الأكثر طلبًا")، من غير ما نحتاج نضيف حقول زيادة
+// (isPublished مثلًا) مش مستخدمة أصلًا في الكارت نفسه
+type CourseCardData = {
+  id: number;
+  title: string;
+  price: number;
+  coverImageUrl: string | null;
+  teacherName: string;
+  subjectName: string;
+  gradeName: string;
+  averageRating: number;
+  reviewsCount: number;
+};
+
+// بنستخدم memo هنا عشان لما الصفحة الرئيسية تعيد الرندر (كل ما المستخدم يكتب في خانة البحث،
+// أو تتغيّر حالة isLoading، إلخ) من غير ما بيانات الكورس (course prop) نفسها تتغيّر، React
+// يتجاهل إعادة رندر كروت الشبكة كلها (ممكن تكون 20+ كارت) ويوفّر شغل غير ضروري - ده بيقلل
+// الحمل على الـ Main Thread ويحسّن الإحساس بالسلاسة في صفحة فيها شبكة كورسات كبيرة
+export const CourseCard = memo(function CourseCard({ course }: { course: CourseCardData }) {
   const { t } = useTranslation();
   const { user } = useAuth();
-  const { isWishlisted, toggle } = useWishlist();
+  const { isWishlisted, toggle } = useWishlist(course.id);
   const isStudent = !!user?.roles.includes("Student");
-  const wishlisted = isWishlisted(course.id);
 
   function handleWishlistClick(e: MouseEvent) {
     e.preventDefault();
     e.stopPropagation();
-    toggle(course.id);
+    toggle();
   }
 
   return (
@@ -46,10 +63,10 @@ export function CourseCard({ course }: { course: CourseListItem }) {
             <button
               type="button"
               onClick={handleWishlistClick}
-              aria-label={t(wishlisted ? "common.removeFromWishlist" : "common.addToWishlist")}
+              aria-label={t(isWishlisted ? "common.removeFromWishlist" : "common.addToWishlist")}
               className="absolute start-3 top-3 flex h-8 w-8 items-center justify-center rounded-full bg-paper/90 shadow-sm transition-colors hover:bg-paper"
             >
-              <Heart className={wishlisted ? "h-4 w-4 fill-marker-dark text-marker-dark" : "h-4 w-4 text-ink/60"} />
+              <Heart className={isWishlisted ? "h-4 w-4 fill-marker-dark text-marker-dark" : "h-4 w-4 text-ink/60"} />
             </button>
           )}
         </div>
@@ -78,4 +95,4 @@ export function CourseCard({ course }: { course: CourseListItem }) {
       </Card>
     </Link>
   );
-}
+});

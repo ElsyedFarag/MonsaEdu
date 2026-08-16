@@ -98,7 +98,7 @@ export function VerificationBanner() {
             {activeChannel && (
               <div className="mt-3 flex flex-wrap items-end gap-2">
                 <Input
-                  label={t("verification.enterCode")}
+                  label={t("verification.enterCode")} name="enterCode"
                   value={code}
                   onChange={(e) => setCode(e.target.value)}
                   maxLength={6}

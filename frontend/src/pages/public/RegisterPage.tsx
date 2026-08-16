@@ -29,7 +29,10 @@ export function RegisterPage() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
 
-  const [tab, setTab] = useState<Tab>("student");
+  const [tab, setTab] = useState<Tab>(() => {
+    const requested = searchParams.get("tab");
+    return requested === "teacher" || requested === "parent" ? requested : "student";
+  });
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
@@ -130,11 +133,24 @@ export function RegisterPage() {
 
       <Card className="p-8">
         <form onSubmit={handleSubmit} className="flex flex-col gap-5">
-          <Input label={t("auth.register.fullName")} value={fullName} onChange={(e) => setFullName(e.target.value)} required />
-          <Input label={t("auth.register.email")} type="email" value={email} onChange={(e) => setEmail(e.target.value)} />
+          <Input
+            label={t("auth.register.fullName")}
+            name="fullName"
+            value={fullName}
+            onChange={(e) => setFullName(e.target.value)}
+            required
+          />
+          <Input
+            label={t("auth.register.email")}
+            name="email"
+            type="email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+          />
           <PhoneInput label={t("auth.register.phone")} value={phone} onChange={setPhone} />
           <Input
             label={t("auth.register.password")}
+            name="password"
             type="password"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
@@ -144,7 +160,13 @@ export function RegisterPage() {
           />
 
           {tab === "student" && (
-            <Select label={t("auth.register.grade")} value={gradeId} onChange={(e) => setGradeId(e.target.value)} required>
+            <Select
+              label={t("auth.register.grade")}
+              name="gradeId"
+              value={gradeId}
+              onChange={(e) => setGradeId(e.target.value)}
+              required
+            >
               <option value="">{t("auth.register.chooseGrade")}</option>
               {grades.map((g) => (
                 <option key={g.id} value={g.id}>
@@ -157,6 +179,7 @@ export function RegisterPage() {
           {tab === "student" && (
             <Select
               label={t("auth.register.governorate")}
+              name="governorateId"
               value={governorateId}
               onChange={(e) => setGovernorateId(e.target.value)}
               required
@@ -173,6 +196,7 @@ export function RegisterPage() {
           {tab === "student" && (
             <Select
               label={t("auth.register.center")}
+              name="centerId"
               value={centerId}
               onChange={(e) => setCenterId(e.target.value)}
               disabled={!governorateId}
@@ -192,6 +216,7 @@ export function RegisterPage() {
           {tab === "student" && (
             <Input
               label={t("auth.register.referralCode")}
+              name="referralCode"
               value={referralCode}
               onChange={(e) => setReferralCode(e.target.value)}
               placeholder="ABC12345"

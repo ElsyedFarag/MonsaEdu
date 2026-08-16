@@ -4,11 +4,31 @@ import { useTranslation } from "react-i18next";
 import { ShieldCheck } from "lucide-react";
 import { useAuth } from "../../lib/auth/useAuth";
 import { getApiErrorMessage } from "../../lib/api/client";
+import { defaultCountryCode } from "../../lib/countryCodes";
 import { Card } from "../../components/ui/Card";
 import { Input } from "../../components/ui/Input";
+import { PhoneInput } from "../../components/ui/PhoneInput";
 import { Button } from "../../components/ui/Button";
 import { SocialLoginButtons } from "../../components/SocialLoginButtons";
 import { Seo } from "../../components/Seo";
+
+// أول حرف يكتبه المستخدم هو اللي بيحدد الوضع: لو رقم أو "+"، يبقى غالبًا بيكتب رقم تليفون،
+// فبنبدّل الحقل بالكامل لنفس PhoneInput المستخدم في صفحة إنشاء الحساب (اختيار كود الدولة +
+// رقم محلي)، عشان القيمة النهائية تتخزن بنفس الصيغة الدولية (+201012345678) اللي اتسجّلت بيها
+// وقت التسجيل بالظبط - الباك اند بيقارن Identifier بالـ Phone المخزّن مطابقة حرفية، فأي فرق في
+// الصيغة (زي "01012345678" من غير كود الدولة) هيخلي تسجيل الدخول بالرقم يفشل رغم إن الرقم صح.
+// لو أول حرف بيكتبه حرف إنجليزي أو @، يبقى غالبًا بيكتب إيميل، فبيفضل حقل نص عادي.
+function isPhoneLikeIdentifier(value: string): boolean {
+  return /^[\d+]/.test(value);
+}
+
+// بيحوّل أول حروف اتكتبت (زي "0" أو "01") لصيغة دولية كاملة فورًا (+20...)، بنفس منطق التنضيف
+// المستخدم جوه PhoneInput نفسه (شيل أي رمز غير رقمي، وشيل صفر الشبكة المحلي في الأول)
+function composeInitialPhoneValue(rawFirstChars: string): string {
+  if (rawFirstChars.startsWith("+")) return rawFirstChars;
+  const digits = rawFirstChars.replace(/\D/g, "").replace(/^0+/, "");
+  return digits ? `${defaultCountryCode.dialCode}${digits}` : "";
+}
 
 export function LoginPage() {
   const { t } = useTranslation();
@@ -16,7 +36,28 @@ export function LoginPage() {
   const navigate = useNavigate();
   const location = useLocation();
 
-  const [identifier, setIdentifier] = useState("");
+  const [mode, setMode] = useState<"text" | "phone">("text");
+  const [textIdentifier, setTextIdentifier] = useState("");
+  const [phoneIdentifier, setPhoneIdentifier] = useState("");
+  const identifier = mode === "phone" ? phoneIdentifier : textIdentifier;
+
+  function handleTextIdentifierChange(raw: string) {
+    if (isPhoneLikeIdentifier(raw)) {
+      setMode("phone");
+      setPhoneIdentifier(composeInitialPhoneValue(raw));
+      setTextIdentifier("");
+    } else {
+      setTextIdentifier(raw);
+    }
+  }
+
+  function handlePhoneIdentifierChange(value: string) {
+    setPhoneIdentifier(value);
+    // المستخدم مسح الرقم بالكامل - نرجّع الحقل لوضعه الطبيعي (نص عادي) عشان يقدر يكتب إيميل
+    // بدل ما يفضل عالق في واجهة "رقم تليفون" فاضية
+    if (!value) setMode("text");
+  }
+
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -130,14 +171,25 @@ export function LoginPage() {
 
       <Card className="p-8">
         <form onSubmit={handleSubmit} className="flex flex-col gap-5">
-          <Input
-            label={t("auth.login.identifier")}
-            name="identifier"
-            value={identifier}
-            onChange={(e) => setIdentifier(e.target.value)}
-            required
-            autoComplete="username"
-          />
+          {mode === "phone" ? (
+            <PhoneInput
+              label={t("auth.login.identifier")}
+              value={phoneIdentifier}
+              onChange={handlePhoneIdentifierChange}
+              required
+            />
+          ) : (
+            <Input
+              label={t("auth.login.identifier")}
+              name="identifier"
+              value={textIdentifier}
+              onChange={(e) => handleTextIdentifierChange(e.target.value)}
+              required
+              type="text"
+              inputMode="text"
+              autoComplete="username"
+            />
+          )}
           <Input
             label={t("auth.login.password")}
             name="password"

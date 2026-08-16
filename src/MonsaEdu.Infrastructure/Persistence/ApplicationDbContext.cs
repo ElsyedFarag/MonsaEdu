@@ -58,6 +58,7 @@ public class ApplicationDbContext : DbContext, IApplicationDbContext
     public DbSet<PaymentMethodSetting> PaymentMethodSettings => Set<PaymentMethodSetting>();
     public DbSet<Advertisement> Advertisements => Set<Advertisement>();
     public DbSet<AuditLog> AuditLogs => Set<AuditLog>();
+    public DbSet<AiUsageLog> AiUsageLogs => Set<AiUsageLog>();
     public DbSet<Referral> Referrals => Set<Referral>();
     public DbSet<PointTransaction> PointTransactions => Set<PointTransaction>();
     public DbSet<Badge> Badges => Set<Badge>();

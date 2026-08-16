@@ -1,5 +1,5 @@
 import { apiClient } from "./client";
-import type { CourseDetails, CourseListItem } from "../../types/course";
+import type { CourseDetails, CourseListItem, FeaturedCourse } from "../../types/course";
 
 export interface CourseFilters {
   gradeId?: number;
@@ -12,6 +12,11 @@ export interface CourseFilters {
 
 export async function fetchCourses(filters: CourseFilters = {}) {
   const { data } = await apiClient.get<CourseListItem[]>("/courses", { params: filters });
+  return data;
+}
+
+export async function fetchFeaturedCourses(count = 6) {
+  const { data } = await apiClient.get<FeaturedCourse[]>("/courses/featured", { params: { count } });
   return data;
 }
 

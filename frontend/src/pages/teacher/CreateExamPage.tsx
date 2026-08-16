@@ -73,7 +73,7 @@ function CreateQuestionModal({
     <Modal title={t("createExam.newQuestion")} onClose={onClose}>
       <form onSubmit={handleSubmit} className="flex flex-col gap-4">
         <Select
-          label={t("createExam.questionType")}
+          label={t("createExam.questionType")} name="questionType"
           value={questionType}
           onChange={(e) => {
             const type = e.target.value as QuestionType;
@@ -92,9 +92,9 @@ function CreateQuestionModal({
           ))}
         </Select>
 
-        <Input label={t("createExam.questionText")} value={questionText} onChange={(e) => setQuestionText(e.target.value)} required />
+        <Input label={t("createExam.questionText")} name="questionText" value={questionText} onChange={(e) => setQuestionText(e.target.value)} required />
         <Input
-          label={t("createExam.defaultMarks")}
+          label={t("createExam.defaultMarks")} name="defaultMarks"
           type="number"
           min={0.5}
           step={0.5}
@@ -151,7 +151,7 @@ function CreateQuestionModal({
         )}
 
         {questionType === "Fill" && (
-          <Input label={t("createExam.modelAnswer")} value={fillAnswer} onChange={(e) => setFillAnswer(e.target.value)} required />
+          <Input label={t("createExam.modelAnswer")} name="modelAnswer" value={fillAnswer} onChange={(e) => setFillAnswer(e.target.value)} required />
         )}
 
         {isOrder && (
@@ -322,9 +322,9 @@ export function CreateExamPage() {
       <form onSubmit={handleSubmit}>
         <Card className="mt-6 p-6">
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <Input label={t("createExam.examTitle")} value={title} onChange={(e) => setTitle(e.target.value)} required />
+            <Input label={t("createExam.examTitle")} name="examTitle" value={title} onChange={(e) => setTitle(e.target.value)} required />
             <Input
-              label={t("createExam.durationMinutes")}
+              label={t("createExam.durationMinutes")} name="durationMinutes"
               type="number"
               min={1}
               value={durationMinutes}
@@ -334,7 +334,7 @@ export function CreateExamPage() {
           </div>
           <div className="mt-4">
             <Input
-              label={t("createExam.passingPercentage")}
+              label={t("createExam.passingPercentage")} name="passingPercentage"
               type="number"
               min={1}
               max={100}

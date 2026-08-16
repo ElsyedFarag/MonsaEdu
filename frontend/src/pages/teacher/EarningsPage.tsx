@@ -103,7 +103,7 @@ export function EarningsPage() {
           )}
 
           <Input
-            label={t("teacherEarnings.amountLabel")}
+            label={t("teacherEarnings.amountLabel")} name="amountLabel"
             type="number"
             min={1}
             step="0.01"
@@ -113,7 +113,7 @@ export function EarningsPage() {
             required
           />
 
-          <Select label={t("teacherEarnings.methodLabel")} value={method} onChange={(e) => setMethod(e.target.value)}>
+          <Select label={t("teacherEarnings.methodLabel")} name="methodLabel" value={method} onChange={(e) => setMethod(e.target.value)}>
             {withdrawMethodValues.map((m) => (
               <option key={m} value={m}>
                 {t(`paymentMethods.${m}`)}
@@ -122,7 +122,7 @@ export function EarningsPage() {
           </Select>
 
           <Input
-            label={t("teacherEarnings.accountDetailsLabel")}
+            label={t("teacherEarnings.accountDetailsLabel")} name="accountDetailsLabel"
             value={accountDetails}
             onChange={(e) => setAccountDetails(e.target.value)}
             placeholder={t("teacherEarnings.accountDetailsPlaceholder")}

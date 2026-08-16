@@ -52,7 +52,7 @@ function SubmissionRow({ submission, onGraded }: { submission: AssignmentSubmiss
       </div>
 
       <div className="mt-3 flex items-end gap-2">
-        <Input label={t("teacherSubmissions.grade")} type="number" min={0} value={marks} onChange={(e) => setMarks(e.target.value)} className="w-28" />
+        <Input label={t("teacherSubmissions.grade")} name="grade" type="number" min={0} value={marks} onChange={(e) => setMarks(e.target.value)} className="w-28" />
         <Button size="sm" isLoading={isSubmitting} onClick={handleGrade}>
           {submission.status === "Graded" ? t("teacherSubmissions.updateGrade") : t("teacherSubmissions.saveGrade")}
         </Button>

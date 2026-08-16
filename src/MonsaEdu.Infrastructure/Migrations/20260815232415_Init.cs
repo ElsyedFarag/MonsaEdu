@@ -284,6 +284,30 @@ namespace MonsaEdu.Infrastructure.Migrations
                 });
 
             migrationBuilder.CreateTable(
+                name: "AiUsageLogs",
+                columns: table => new
+                {
+                    Id = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    FeatureKey = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: false),
+                    UserId = table.Column<int>(type: "int", nullable: true),
+                    UserRole = table.Column<string>(type: "nvarchar(20)", maxLength: 20, nullable: false),
+                    WasSuccessful = table.Column<bool>(type: "bit", nullable: false),
+                    CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    UpdatedAt = table.Column<DateTime>(type: "datetime2", nullable: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_AiUsageLogs", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_AiUsageLogs_Users_UserId",
+                        column: x => x.UserId,
+                        principalTable: "Users",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.SetNull);
+                });
+
+            migrationBuilder.CreateTable(
                 name: "AuditLogs",
                 columns: table => new
                 {
@@ -1103,6 +1127,7 @@ namespace MonsaEdu.Infrastructure.Migrations
                     PlanId = table.Column<int>(type: "int", nullable: true),
                     RefundedAt = table.Column<DateTime>(type: "datetime2", nullable: true),
                     RefundReason = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    TeacherRevenueShareAmount = table.Column<decimal>(type: "numeric(10,2)", nullable: true),
                     ReferralCreditUsed = table.Column<decimal>(type: "numeric(10,2)", nullable: false),
                     ReferralDiscountAmount = table.Column<decimal>(type: "numeric(10,2)", nullable: false),
                     CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false),
@@ -1584,6 +1609,16 @@ namespace MonsaEdu.Infrastructure.Migrations
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Restrict);
                 });
+
+            migrationBuilder.CreateIndex(
+                name: "IX_AiUsageLogs_FeatureKey_CreatedAt",
+                table: "AiUsageLogs",
+                columns: new[] { "FeatureKey", "CreatedAt" });
+
+            migrationBuilder.CreateIndex(
+                name: "IX_AiUsageLogs_UserId",
+                table: "AiUsageLogs",
+                column: "UserId");
 
             migrationBuilder.CreateIndex(
                 name: "IX_Assignments_CourseId",
@@ -2078,6 +2113,9 @@ namespace MonsaEdu.Infrastructure.Migrations
         {
             migrationBuilder.DropTable(
                 name: "Advertisements");
+
+            migrationBuilder.DropTable(
+                name: "AiUsageLogs");
 
             migrationBuilder.DropTable(
                 name: "AssignmentSubmissions");

@@ -113,4 +113,39 @@ public class SummarizeLessonCommandHandlerTests
 
         Assert.True(result.IsAvailable);
     }
+
+    // بند تتبّع الاستخدام والتكلفة - لوجود صلاحية بس (Staff)، بنسجّل بدون معرّف مستخدم مرتبط
+    [Fact]
+    public async Task Summarize_ByPrivilegedStaff_RecordsUsageLogWithoutUserId()
+    {
+        using var db = TestDbContextFactory.Create();
+        var lesson = await SeedLessonAsync(db, isFreePreview: true);
+        var aiClient = new FakeEducationalContentAiClient();
+        var sender = new FakeSender();
+        var handler = CreateHandler(db, aiClient, sender);
+
+        await handler.Handle(new SummarizeLessonCommand(lesson.Id, null, null, true), CancellationToken.None);
+
+        var log = Assert.Single(db.AiUsageLogs);
+        Assert.Equal(MonsaEdu.Domain.Constants.AiUsageFeatureKeys.SummarizeLesson, log.FeatureKey);
+        Assert.Null(log.UserId);
+        Assert.Equal("Staff", log.UserRole);
+        Assert.True(log.WasSuccessful);
+    }
+
+    [Fact]
+    public async Task Summarize_ByStudent_RecordsUsageLogWithStudentId()
+    {
+        using var db = TestDbContextFactory.Create();
+        var lesson = await SeedLessonAsync(db, isFreePreview: true);
+        var aiClient = new FakeEducationalContentAiClient();
+        var sender = new FakeSender();
+        var handler = CreateHandler(db, aiClient, sender);
+
+        await handler.Handle(new SummarizeLessonCommand(lesson.Id, StudentId, null, false), CancellationToken.None);
+
+        var log = Assert.Single(db.AiUsageLogs);
+        Assert.Equal(StudentId, log.UserId);
+        Assert.Equal("Student", log.UserRole);
+    }
 }

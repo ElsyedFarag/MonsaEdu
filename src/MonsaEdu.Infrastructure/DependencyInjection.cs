@@ -4,6 +4,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using MonsaEdu.Application.Common.Caching;
 using MonsaEdu.Application.Common.Interfaces;
+using MonsaEdu.Application.Common.Options;
 using MonsaEdu.Application.Common.Services;
 using MonsaEdu.Application.Jobs;
 using MonsaEdu.Infrastructure.Ai;
@@ -66,6 +67,9 @@ public static class DependencyInjection
 
         services.Configure<StudyAssistantAiSettings>(configuration.GetSection("StudyAssistantAi"));
         services.AddScoped<IStudyAssistantAiClient, AnthropicStudyAssistantAiClient>();
+
+        // أسعار تقديرية لكل استدعاء AI ناجح - راجع الشرح الكامل في AiUsageCostSettings/GetAiUsageSummaryQuery
+        services.Configure<AiUsageCostSettings>(configuration.GetSection("AiUsageCost"));
 
         services.AddScoped<IRemoteFileDownloader, HttpRemoteFileDownloader>();
 

@@ -63,16 +63,16 @@ function CreateCourseModal({ onClose, onCreated }: { onClose: () => void; onCrea
   return (
     <Modal title={t("teacherCourses.createTitle")} onClose={onClose}>
       <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-        <Input label={t("teacherCourses.courseTitle")} value={title} onChange={(e) => setTitle(e.target.value)} required />
-        <Textarea label={t("teacherCourses.description")} value={description} onChange={(e) => setDescription(e.target.value)} />
+        <Input label={t("teacherCourses.courseTitle")} name="courseTitle" value={title} onChange={(e) => setTitle(e.target.value)} required />
+        <Textarea label={t("teacherCourses.description")} name="description" value={description} onChange={(e) => setDescription(e.target.value)} />
         <Input
-          label={t("teacherCourses.coverImageUrl")}
+          label={t("teacherCourses.coverImageUrl")} name="coverImageUrl"
           value={coverImageUrl}
           onChange={(e) => setCoverImageUrl(e.target.value)}
           placeholder="https://..."
         />
         <div className="grid grid-cols-2 gap-3">
-          <Select label={t("teacherCourses.grade")} value={gradeId} onChange={(e) => setGradeId(e.target.value)} required>
+          <Select label={t("teacherCourses.grade")} name="grade" value={gradeId} onChange={(e) => setGradeId(e.target.value)} required>
             <option value="">{t("teacherCourses.chooseGrade")}</option>
             {grades.map((g) => (
               <option key={g.id} value={g.id}>
@@ -80,7 +80,7 @@ function CreateCourseModal({ onClose, onCreated }: { onClose: () => void; onCrea
               </option>
             ))}
           </Select>
-          <Select label={t("teacherCourses.subject")} value={subjectId} onChange={(e) => setSubjectId(e.target.value)} required disabled={!gradeId}>
+          <Select label={t("teacherCourses.subject")} name="subject" value={subjectId} onChange={(e) => setSubjectId(e.target.value)} required disabled={!gradeId}>
             <option value="">{t("teacherCourses.chooseSubject")}</option>
             {subjects.map((s) => (
               <option key={s.id} value={s.id}>
@@ -89,7 +89,7 @@ function CreateCourseModal({ onClose, onCreated }: { onClose: () => void; onCrea
             ))}
           </Select>
         </div>
-        <Input label={t("teacherCourses.price")} type="number" min={0} value={price} onChange={(e) => setPrice(e.target.value)} required />
+        <Input label={t("teacherCourses.price")} name="price" type="number" min={0} value={price} onChange={(e) => setPrice(e.target.value)} required />
 
         {error && <p className="text-sm text-clay">{error}</p>}
 

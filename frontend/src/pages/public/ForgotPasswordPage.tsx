@@ -51,7 +51,7 @@ export function ForgotPasswordPage() {
           <form onSubmit={handleSubmit} className="flex flex-col gap-5">
             <p className="text-sm text-slate">{t("auth.forgotPassword.description")}</p>
             <Input
-              label={t("auth.forgotPassword.email")}
+              label={t("auth.forgotPassword.email")} name="email"
               type="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}

@@ -12,6 +12,7 @@
     "cancel": "Cancel",
     "edit": "Edit",
     "delete": "Delete",
+    "contactWhatsApp": "Contact us on WhatsApp",
     "confirm": "Confirm",
     "close": "Close",
     "back": "Back",
@@ -150,12 +151,25 @@
     }
   },
   "footer": {
+    "tagline": "An online learning platform bringing the best teachers for every grade together in one place.",
+    "linksHeading": "Links",
+    "home": "Home",
+    "browseSubjects": "Browse subjects",
+    "becomeTeacher": "Become a teacher",
+    "legalHeading": "Legal",
     "rights": "© {{year}} Almo3allem Platform. All rights reserved.",
     "privacyPolicy": "Privacy Policy",
     "termsOfService": "Terms of Service"
   },
   "dashboard": {
     "title": "Dashboard"
+  },
+  "pwaInstall": {
+    "title": "Install the app on your device",
+    "description": "Faster access without a browser, and works even offline",
+    "installButton": "Install",
+    "dismissButton": "No, thanks",
+    "iosHint": "Open the browser's share menu and choose \"Add to Home Screen\""
   },
   "nav": {
     "logout": "Log out",
@@ -199,10 +213,39 @@
     "backHome": "Back to home"
   },
   "home": {
+    "heroEyebrow": "Online learning platform",
     "heroTitle1": "Study your subjects with the best teachers,",
     "heroTitle2": "without ever leaving home",
     "heroSubtitle": "Recorded lessons, live sessions, online exams, and step-by-step tracking for every grade.",
+    "heroCtaPrimary": "Start learning for free",
+    "heroCtaSecondary": "Browse subjects",
+    "heroBecomeTeacher": "Teacher? Register and list your subject",
+    "alreadyHaveAccount": "Already have an account?",
+    "stats": {
+      "students": "Students",
+      "teachers": "Teachers",
+      "courses": "Subjects"
+    },
+    "heroMockup": {
+      "liveNow": "Live now",
+      "lessonTitle": "Final revision - Chapter three",
+      "teacherName": "Ms. Sara Mahmoud",
+      "progressLabel": "8 of 12 lessons complete",
+      "previewBadge": "Free preview"
+    },
+    "howItWorksTitle": "How it works",
+    "howItWorksSubtitle": "Three simple steps and you're ready to study",
+    "howItWorks": {
+      "step1Title": "Pick your subject and teacher",
+      "step1Desc": "Browse subjects across every grade, and check teacher ratings before you decide.",
+      "step2Title": "Subscribe and start right away",
+      "step2Desc": "Pay with any available method (card, e-wallet, bank transfer) and your access activates instantly.",
+      "step3Title": "Study and track your progress",
+      "step3Desc": "Recorded lessons you can revisit anytime, and online exams that measure your level along the way."
+    },
     "browseSubjects": "Browse subjects",
+    "featuredCourses": "Most popular",
+    "browseSubjectsSubtitle": "Search by name, or filter by grade and subject",
     "allGrades": "All grades",
     "allSubjects": "All subjects",
     "noCourses": "No courses available with these filters right now.",
@@ -223,7 +266,10 @@
       "q4": "Can I message the teacher directly?",
       "a4": "Yes, if you're subscribed to their subject you can message them directly from the Messages page."
     },
-    "searchPlaceholder": "Search courses or teachers..."
+    "searchPlaceholder": "Search courses or teachers...",
+    "closingCtaTitle": "Haven't studied today yet?",
+    "closingCtaSubtitle": "Register now and start your first lesson free, whenever suits you.",
+    "closingCtaButton": "Create a free account"
   },
   "courseCard": {
     "free": "Free",
@@ -732,6 +778,18 @@
     "tabParentLinks": "Parent links",
     "tabCourseReview": "Course review",
     "tabPayments": "Payments",
+    "tabAiUsage": "AI Usage",
+    "aiUsageHint": "Usage stats for the last {{days}} days of advanced AI features (section 3.14).",
+    "aiUsageSuccessfulCalls": "Successful calls",
+    "aiUsageFailedCalls": "Failed / unavailable calls",
+    "aiUsageEstimatedCost": "Estimated cost",
+    "aiUsageCostDisclaimer": "This cost is an estimate based on an average price per call (configurable in appsettings.json), not an exact figure from the Anthropic invoice.",
+    "aiUsageSuccessCount": "{{count}} successful",
+    "aiUsageFailedCount": "{{count}} failed",
+    "aiFeatureGenerateExamQuestions": "Exam question generation",
+    "aiFeatureSummarizeLesson": "Lesson summaries",
+    "aiFeatureStudyAssistantChat": "Study assistant",
+    "aiFeatureStudyPlan": "Suggested study plan",
     "confirmTransfer": "Confirm transfer",
     "refund": "Refund",
     "refundReasonLabel": "Refund reason",

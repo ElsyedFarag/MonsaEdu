@@ -11,6 +11,21 @@ export interface CourseListItem {
   reviewsCount: number;
 }
 
+// شكل مادة في قسم "الأكثر طلبًا" بالصفحة الرئيسية - زي CourseListItem بالظبط بس بدون isPublished
+// (المصدر بيرجّع مواد منشورة بس أصلًا) ومع subscribersCount اللي بيتحدد بيه الترتيب
+export interface FeaturedCourse {
+  id: number;
+  title: string;
+  price: number;
+  coverImageUrl: string | null;
+  teacherName: string;
+  subjectName: string;
+  gradeName: string;
+  averageRating: number;
+  reviewsCount: number;
+  subscribersCount: number;
+}
+
 export interface LessonSummary {
   id: number;
   title: string;

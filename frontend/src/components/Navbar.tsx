@@ -3,6 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { ChevronDown, GraduationCap, LogOut, ShieldOff, User } from "lucide-react";
 import { useAuth } from "../lib/auth/useAuth";
+import { useScrolled } from "../lib/hooks/useScrolled";
 import { Button } from "./ui/Button";
 import { NotificationBell } from "./NotificationBell";
 import { MessagesBell } from "./MessagesBell";
@@ -15,6 +16,7 @@ export function Navbar() {
   const { isAuthenticated, user, logout, logoutAllDevices } = useAuth();
   const navigate = useNavigate();
   const [menuOpen, setMenuOpen] = useState(false);
+  const isScrolled = useScrolled();
 
   const handleLogout = () => {
     setMenuOpen(false);
@@ -29,8 +31,16 @@ export function Navbar() {
   };
 
   return (
-    <header className="sticky top-0 z-30 border-b border-ink/10 bg-paper/90 backdrop-blur [will-change:backdrop-filter] [transform:translateZ(0)]">
-      <nav className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-6 py-4">
+    <header
+      className={`sticky top-0 z-30 border-b border-ink/10 bg-paper/95 backdrop-blur-sm transition-shadow duration-300 [will-change:backdrop-filter] [transform:translateZ(0)] ${
+        isScrolled ? "shadow-sm shadow-ink/5" : ""
+      }`}
+    >
+      <nav
+        className={`mx-auto flex max-w-6xl items-center justify-between gap-4 px-6 ${
+          isScrolled ? "py-2.5" : "py-4"
+        }`}
+      >
         <Link to="/" className="flex shrink-0 items-center gap-2 font-display text-xl font-extrabold text-ink">
           <GraduationCap className="h-7 w-7 text-marker" strokeWidth={2.5} />
           {t("brand")}

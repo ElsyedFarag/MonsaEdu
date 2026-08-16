@@ -118,4 +118,25 @@ public class GenerateExamQuestionsCommandHandlerTests
         Assert.False(result.IsAvailable);
         Assert.Empty(aiClient.QuestionRequestsReceived);
     }
+
+    // بند تتبّع الاستخدام والتكلفة - كل استدعاء (ناجح أو مش متاح) لازم يتسجّل بمفتاح الميزة الصح
+    [Fact]
+    public async Task Generate_SuccessfulCall_RecordsUsageLogAsSuccessful()
+    {
+        using var db = TestDbContextFactory.Create();
+        var lesson = await SeedLessonAsync(db);
+        var aiClient = new FakeEducationalContentAiClient();
+        var sender = new FakeSender();
+        var handler = CreateHandler(db, aiClient, sender);
+
+        await handler.Handle(
+            new GenerateExamQuestionsCommand(lesson.Id, TeacherId, 5, QuestionType.MCQ, DifficultyLevel.Medium, null),
+            CancellationToken.None);
+
+        var log = Assert.Single(db.AiUsageLogs);
+        Assert.Equal(MonsaEdu.Domain.Constants.AiUsageFeatureKeys.GenerateExamQuestions, log.FeatureKey);
+        Assert.Equal(TeacherId, log.UserId);
+        Assert.Equal("Teacher", log.UserRole);
+        Assert.True(log.WasSuccessful);
+    }
 }

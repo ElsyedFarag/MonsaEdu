@@ -112,7 +112,7 @@ function RequestLinkModal({ onClose, onCreated }: { onClose: () => void; onCreat
     <Modal title={t("myStudents.linkChildTitle")} onClose={onClose}>
       <form onSubmit={handleSubmit} className="flex flex-col gap-4">
         <Input
-          label={t("myStudents.studentPhoneLabel")}
+          label={t("myStudents.studentPhoneLabel")} name="studentPhoneLabel"
           value={phone}
           onChange={(e) => setPhone(e.target.value)}
           required

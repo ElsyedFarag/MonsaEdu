@@ -55,14 +55,14 @@ export function ResetPasswordPage() {
         ) : (
           <form onSubmit={handleSubmit} className="flex flex-col gap-5">
             <Input
-              label={t("auth.resetPassword.email")}
+              label={t("auth.resetPassword.email")} name="email"
               type="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               required
             />
             <Input
-              label={t("auth.resetPassword.code")}
+              label={t("auth.resetPassword.code")} name="code"
               value={code}
               onChange={(e) => setCode(e.target.value)}
               required
@@ -70,7 +70,7 @@ export function ResetPasswordPage() {
               inputMode="numeric"
             />
             <Input
-              label={t("auth.resetPassword.newPassword")}
+              label={t("auth.resetPassword.newPassword")} name="newPassword"
               type="password"
               value={newPassword}
               onChange={(e) => setNewPassword(e.target.value)}

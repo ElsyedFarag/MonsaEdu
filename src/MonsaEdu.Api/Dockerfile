@@ -33,7 +33,7 @@ RUN apt-get update \
 
 # مستخدم غير root للتشغيل - أمان أساسي (لو حد استغل ثغرة في التطبيق، مايبقاش عنده صلاحيات root
 # جوه الكونتينر). الصورة الرسمية بتوفر مستخدم "app" جاهز بالـ UID ده افتراضيًا في net10.0
-RUN mkdir -p /app/uploads && chown -R app:app /app
+RUN mkdir -p /app/uploads /app/logs && chown -R app:app /app
 USER app
 
 COPY --from=build --chown=app:app /app/publish .
@@ -44,6 +44,6 @@ ENV ASPNETCORE_HTTP_PORTS=8080
 EXPOSE 8080
 
 HEALTHCHECK --interval=30s --timeout=5s --start-period=20s --retries=3 \
-    CMD curl -fsS http://localhost:8080/health || exit 1
+    CMD curl -fsS http://localhost:8080/health/live || exit 1
 
 ENTRYPOINT ["dotnet", "MonsaEdu.Api.dll"]

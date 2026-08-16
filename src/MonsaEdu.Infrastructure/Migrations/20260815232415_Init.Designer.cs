@@ -12,8 +12,8 @@ using MonsaEdu.Infrastructure.Persistence;
 namespace MonsaEdu.Infrastructure.Migrations
 {
     [DbContext(typeof(ApplicationDbContext))]
-    [Migration("20260811090000_AddTeacherRevenueShareAmountToPayments")]
-    partial class AddTeacherRevenueShareAmountToPayments
+    [Migration("20260815232415_Init")]
+    partial class Init
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -73,6 +73,45 @@ namespace MonsaEdu.Infrastructure.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("Advertisements");
+                });
+
+            modelBuilder.Entity("MonsaEdu.Domain.Entities.AiUsageLog", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("FeatureKey")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int?>("UserId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("UserRole")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<bool>("WasSuccessful")
+                        .HasColumnType("bit");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId");
+
+                    b.HasIndex("FeatureKey", "CreatedAt");
+
+                    b.ToTable("AiUsageLogs");
                 });
 
             modelBuilder.Entity("MonsaEdu.Domain.Entities.Assignment", b =>
@@ -2242,6 +2281,16 @@ namespace MonsaEdu.Infrastructure.Migrations
                     b.HasIndex("TeacherId");
 
                     b.ToTable("WithdrawRequests");
+                });
+
+            modelBuilder.Entity("MonsaEdu.Domain.Entities.AiUsageLog", b =>
+                {
+                    b.HasOne("MonsaEdu.Domain.Entities.User", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.Navigation("User");
                 });
 
             modelBuilder.Entity("MonsaEdu.Domain.Entities.Assignment", b =>

@@ -1,10 +1,11 @@
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import clsx from "clsx";
-import { CheckCircle2, GraduationCap, Users, XCircle, BookOpen, Wallet, TrendingUp, Clock, ScrollText, FileText, Percent, CalendarCheck, Banknote, Download, RotateCcw } from "lucide-react";
+import { CheckCircle2, GraduationCap, Users, XCircle, BookOpen, Wallet, TrendingUp, Clock, ScrollText, FileText, Percent, CalendarCheck, Banknote, Download, RotateCcw, Sparkles } from "lucide-react";
 import {
   approveParentLink,
   approveTeacher,
+  fetchAiUsageSummary,
   fetchAuditLogs,
   fetchCoursesForReview,
   fetchDashboardStats,
@@ -18,7 +19,7 @@ import { confirmOfflinePayment, fetchAllPayments, fetchWithdrawRequests, process
 import { getApiErrorMessage } from "../../lib/api/client";
 import { downloadFile } from "../../lib/api/download";
 import { useAuth } from "../../lib/auth/useAuth";
-import type { AdminUser, AuditLogItem, CourseForReview, DashboardStats, PendingParentLink, PendingTeacher } from "../../types/admin";
+import type { AdminUser, AiUsageSummary, AuditLogItem, CourseForReview, DashboardStats, PendingParentLink, PendingTeacher } from "../../types/admin";
 import type { AdminPaymentItem, PaymentStatus, WithdrawRequestItem, WithdrawStatus } from "../../types/payment";
 import { Card } from "../../components/ui/Card";
 import { Badge } from "../../components/ui/Badge";
@@ -31,7 +32,7 @@ import { Textarea } from "../../components/ui/Textarea";
 import { ValueBarChart } from "../../components/charts/ValueBarChart";
 import { AdminSettingsTab } from "./AdminSettingsTab";
 
-type Tab = "overview" | "users" | "teachers" | "parentLinks" | "courses" | "payments" | "withdrawals" | "settings" | "auditLogs";
+type Tab = "overview" | "users" | "teachers" | "parentLinks" | "courses" | "payments" | "withdrawals" | "settings" | "auditLogs" | "aiUsage";
 
 const tabs: { key: Tab; labelKey: string }[] = [
   { key: "overview", labelKey: "adminDashboard.tabOverview" },
@@ -41,6 +42,7 @@ const tabs: { key: Tab; labelKey: string }[] = [
   { key: "courses", labelKey: "adminDashboard.tabCourseReview" },
   { key: "payments", labelKey: "adminDashboard.tabPayments" },
   { key: "withdrawals", labelKey: "adminDashboard.tabWithdrawals" },
+  { key: "aiUsage", labelKey: "adminDashboard.tabAiUsage" },
   { key: "settings", labelKey: "adminDashboard.tabSettings" },
 ];
 
@@ -450,7 +452,7 @@ function PaymentsTab() {
     <div>
       <div className="mb-4 max-w-xs">
         <Select
-          label={t("adminDashboard.filterByStatus")}
+          label={t("adminDashboard.filterByStatus")} name="filterByStatus"
           value={statusFilter}
           onChange={(e) => setStatusFilter(e.target.value as PaymentStatus | "")}
         >
@@ -512,7 +514,7 @@ function PaymentsTab() {
               {offlineTarget.studentName} · {formatMoney(offlineTarget.amount)}
             </p>
             <Textarea
-              label={t("adminDashboard.referenceNoteLabel")}
+              label={t("adminDashboard.referenceNoteLabel")} name="referenceNoteLabel"
               placeholder={t("adminDashboard.referenceNotePlaceholder")}
               value={referenceNote}
               onChange={(e) => setReferenceNote(e.target.value)}
@@ -543,7 +545,7 @@ function PaymentsTab() {
               {refundTarget.studentName} · {formatMoney(refundTarget.amount)}
             </p>
             <Textarea
-              label={t("adminDashboard.refundReasonLabel")}
+              label={t("adminDashboard.refundReasonLabel")} name="refundReasonLabel"
               placeholder={t("adminDashboard.refundReasonPlaceholder")}
               value={refundReason}
               onChange={(e) => setRefundReason(e.target.value)}
@@ -610,7 +612,7 @@ function WithdrawalsTab() {
       <div className="mb-4 flex items-end justify-between gap-4">
         <div className="max-w-xs flex-1">
           <Select
-            label={t("adminDashboard.filterByStatus")}
+            label={t("adminDashboard.filterByStatus")} name="filterByStatus2"
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value as WithdrawStatus | "")}
           >
@@ -682,6 +684,65 @@ function WithdrawalsTab() {
           {requests.length === 0 && <p className="py-10 text-center text-slate">{t("adminDashboard.noMatchingWithdrawals")}</p>}
         </div>
       )}
+    </div>
+  );
+}
+
+function AiUsageTab() {
+  const { t } = useTranslation();
+  const [summary, setSummary] = useState<AiUsageSummary | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
+
+  useEffect(() => {
+    fetchAiUsageSummary()
+      .then(setSummary)
+      .finally(() => setIsLoading(false));
+  }, []);
+
+  if (isLoading || !summary) {
+    return (
+      <div className="flex justify-center py-20">
+        <Spinner className="h-8 w-8" />
+      </div>
+    );
+  }
+
+  const featureLabels: Record<string, string> = {
+    GenerateExamQuestions: t("adminDashboard.aiFeatureGenerateExamQuestions"),
+    SummarizeLesson: t("adminDashboard.aiFeatureSummarizeLesson"),
+    StudyAssistantChat: t("adminDashboard.aiFeatureStudyAssistantChat"),
+    StudyPlan: t("adminDashboard.aiFeatureStudyPlan"),
+  };
+
+  return (
+    <div>
+      <p className="mb-4 text-sm text-slate">{t("adminDashboard.aiUsageHint", { days: 30 })}</p>
+
+      <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
+        <StatCard icon={CheckCircle2} label={t("adminDashboard.aiUsageSuccessfulCalls")} value={summary.totalSuccessfulCalls} />
+        <StatCard icon={XCircle} label={t("adminDashboard.aiUsageFailedCalls")} value={summary.totalFailedOrUnavailableCalls} />
+        <StatCard icon={Wallet} label={t("adminDashboard.aiUsageEstimatedCost")} value={`$${summary.totalEstimatedCostUsd.toFixed(2)}`} />
+      </div>
+
+      <p className="mt-4 text-xs text-slate">{t("adminDashboard.aiUsageCostDisclaimer")}</p>
+
+      <div className="mt-6 space-y-2">
+        {summary.byFeature.map((f) => (
+          <Card key={f.featureKey} className="flex items-center justify-between p-4">
+            <div className="flex items-center gap-3">
+              <Sparkles className="h-4 w-4 text-marker-dark" />
+              <p className="font-bold text-ink">{featureLabels[f.featureKey] ?? f.featureKey}</p>
+            </div>
+            <div className="flex items-center gap-4 text-sm">
+              <span className="text-pine">{t("adminDashboard.aiUsageSuccessCount", { count: f.successfulCalls })}</span>
+              {f.failedOrUnavailableCalls > 0 && (
+                <span className="text-clay">{t("adminDashboard.aiUsageFailedCount", { count: f.failedOrUnavailableCalls })}</span>
+              )}
+              <span className="font-bold text-ink">${f.estimatedCostUsd.toFixed(2)}</span>
+            </div>
+          </Card>
+        ))}
+      </div>
     </div>
   );
 }
@@ -762,6 +823,7 @@ export function AdminDashboardPage() {
       {tab === "courses" && <CoursesReviewTab />}
       {tab === "payments" && <PaymentsTab />}
       {tab === "withdrawals" && <WithdrawalsTab />}
+      {tab === "aiUsage" && <AiUsageTab />}
       {tab === "settings" && <AdminSettingsTab />}
       {tab === "auditLogs" && <AuditLogsTab />}
     </div>

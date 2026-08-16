@@ -96,7 +96,7 @@ function QuestionFormModal({
     <Modal title={isEdit ? t("questionBank.editQuestion") : t("createExam.newQuestion")} onClose={onClose}>
       <form onSubmit={handleSubmit} className="flex flex-col gap-4">
         <Select
-          label={t("createExam.questionType")}
+          label={t("createExam.questionType")} name="questionType"
           value={questionType}
           onChange={(e) => {
             const type = e.target.value as QuestionType;
@@ -116,8 +116,8 @@ function QuestionFormModal({
           ))}
         </Select>
 
-        <Input label={t("createExam.questionText")} value={questionText} onChange={(e) => setQuestionText(e.target.value)} required />
-        <Input label={t("createExam.defaultMarks")} type="number" min={0.5} step={0.5} value={marks} onChange={(e) => setMarks(e.target.value)} required />
+        <Input label={t("createExam.questionText")} name="questionText" value={questionText} onChange={(e) => setQuestionText(e.target.value)} required />
+        <Input label={t("createExam.defaultMarks")} name="defaultMarks" type="number" min={0.5} step={0.5} value={marks} onChange={(e) => setMarks(e.target.value)} required />
 
         {needsChoices && (
           <div className="flex flex-col gap-2">
@@ -163,7 +163,7 @@ function QuestionFormModal({
         )}
 
         {questionType === "Fill" && (
-          <Input label={t("createExam.modelAnswer")} value={fillAnswer} onChange={(e) => setFillAnswer(e.target.value)} required />
+          <Input label={t("createExam.modelAnswer")} name="modelAnswer" value={fillAnswer} onChange={(e) => setFillAnswer(e.target.value)} required />
         )}
 
         {isOrder && (
@@ -306,7 +306,7 @@ export function QuestionBankPage() {
       </div>
 
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-        <Select label={t("teacherCourses.grade")} value={gradeId} onChange={(e) => setGradeId(e.target.value)}>
+        <Select label={t("teacherCourses.grade")} name="grade" value={gradeId} onChange={(e) => setGradeId(e.target.value)}>
           <option value="">{t("teacherCourses.chooseGrade")}</option>
           {grades.map((g) => (
             <option key={g.id} value={g.id}>
@@ -314,7 +314,7 @@ export function QuestionBankPage() {
             </option>
           ))}
         </Select>
-        <Select label={t("teacherCourses.subject")} value={subjectId} onChange={(e) => setSubjectId(e.target.value)} disabled={!gradeId}>
+        <Select label={t("teacherCourses.subject")} name="subject" value={subjectId} onChange={(e) => setSubjectId(e.target.value)} disabled={!gradeId}>
           <option value="">{t("teacherCourses.chooseSubject")}</option>
           {subjects.map((s) => (
             <option key={s.id} value={s.id}>

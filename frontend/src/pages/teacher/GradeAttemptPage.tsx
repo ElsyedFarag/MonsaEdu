@@ -55,7 +55,7 @@ function GradableAnswerCard({
 
       <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-[120px_1fr]">
         <Input
-          label={t("gradeAttempt.gradeOf", { max: answer.marks })}
+          label={t("gradeAttempt.gradeOf", { max: answer.marks })} name="gradeOf"
           type="number"
           min={0}
           max={answer.marks}
@@ -63,7 +63,7 @@ function GradableAnswerCard({
           value={marks}
           onChange={(e) => setMarks(e.target.value)}
         />
-        <Textarea label={t("gradeAttempt.feedbackLabel")} value={feedback} onChange={(e) => setFeedback(e.target.value)} className="min-h-12" />
+        <Textarea label={t("gradeAttempt.feedbackLabel")} name="feedbackLabel" value={feedback} onChange={(e) => setFeedback(e.target.value)} className="min-h-12" />
       </div>
 
       {error && <p className="mt-2 text-sm text-clay">{error}</p>}

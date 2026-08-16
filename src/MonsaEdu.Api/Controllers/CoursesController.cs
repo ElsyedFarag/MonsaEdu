@@ -8,6 +8,7 @@ using MonsaEdu.Application.Features.Courses.Commands.DeleteCourse;
 using MonsaEdu.Application.Features.Courses.Commands.UpdateCourse;
 using MonsaEdu.Application.Features.Courses.Queries.GetCourseById;
 using MonsaEdu.Application.Features.Courses.Queries.GetCourses;
+using MonsaEdu.Application.Features.Courses.Queries.GetFeaturedCourses;
 using MonsaEdu.Application.Features.Courses.Queries.GetMySubscriptions;
 using MonsaEdu.Application.Features.Courses.Queries.GetSuggestedCourses;
 using MonsaEdu.Application.Features.Courses.Queries.GetTeacherActionItems;
@@ -32,6 +33,13 @@ public class CoursesController : ControllerBase
     [AllowAnonymous]
     public async Task<ActionResult<List<CourseListItemDto>>> GetCourses([FromQuery] GetCoursesQuery query)
         => Ok(await _mediator.Send(query));
+
+    // "المواد الأكثر طلبًا" - مرتبة بعدد الاشتراكات الكلي، تُستخدم في قسم "مواد مميزة"
+    // بالصفحة الرئيسية. Route حرفي (مش {id:int}) فمفيش تعارض مع GetById تحت.
+    [HttpGet("featured")]
+    [AllowAnonymous]
+    public async Task<ActionResult<List<FeaturedCourseDto>>> GetFeatured([FromQuery] int count = 6)
+        => Ok(await _mediator.Send(new GetFeaturedCoursesQuery(count)));
 
     [HttpGet("{id:int}")]
     [AllowAnonymous]

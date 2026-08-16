@@ -54,6 +54,7 @@ public interface IApplicationDbContext
     DbSet<PaymentMethodSetting> PaymentMethodSettings { get; }
     DbSet<Advertisement> Advertisements { get; }
     DbSet<AuditLog> AuditLogs { get; }
+    DbSet<AiUsageLog> AiUsageLogs { get; }
     DbSet<Referral> Referrals { get; }
     DbSet<PointTransaction> PointTransactions { get; }
     DbSet<Badge> Badges { get; }

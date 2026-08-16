@@ -1,9 +1,11 @@
 using MediatR;
 using Microsoft.EntityFrameworkCore;
+using MonsaEdu.Application.Common.Extensions;
 using MonsaEdu.Application.Common.Interfaces;
 using MonsaEdu.Application.Features.Admin.Queries.GetPlatformSettings;
 using MonsaEdu.Application.Features.Analytics.Queries.GetStudentLearningAnalytics;
 using MonsaEdu.Application.Features.Attendance.Queries.GetStudentAttendance;
+using MonsaEdu.Domain.Constants;
 using MonsaEdu.Domain.Enums;
 
 namespace MonsaEdu.Application.Features.StudyAssistant.Commands.GenerateStudyPlan;
@@ -32,11 +34,17 @@ public class GenerateStudyPlanCommandHandler : IRequestHandler<GenerateStudyPlan
     public async Task<GenerateStudyPlanResult> Handle(GenerateStudyPlanCommand request, CancellationToken cancellationToken)
     {
         if (!_aiClient.IsEnabled)
+        {
+            await _db.RecordAiUsageAsync(AiUsageFeatureKeys.StudyPlan, request.StudentId, "Student", wasSuccessful: false, cancellationToken);
             return new GenerateStudyPlanResult(false, null, new List<string>(), new List<string>());
+        }
 
         var platformSettings = await _mediator.Send(new GetPlatformSettingsQuery(), cancellationToken);
         if (!platformSettings.StudyAssistantAiEnabled)
+        {
+            await _db.RecordAiUsageAsync(AiUsageFeatureKeys.StudyPlan, request.StudentId, "Student", wasSuccessful: false, cancellationToken);
             return new GenerateStudyPlanResult(false, null, new List<string>(), new List<string>());
+        }
 
         var analytics = await AnalyticsQueries.BuildForStudentAsync(_db, request.StudentId, courseId: null, cancellationToken);
         var attendance = await AttendanceQueries.GetForStudentAsync(_db, request.StudentId, cancellationToken);
@@ -54,6 +62,8 @@ public class GenerateStudyPlanCommandHandler : IRequestHandler<GenerateStudyPlan
             attendance.Count);
 
         var suggestion = await _aiClient.SuggestStudyPlanAsync(snapshot, cancellationToken);
+
+        await _db.RecordAiUsageAsync(AiUsageFeatureKeys.StudyPlan, request.StudentId, "Student", wasSuccessful: suggestion is not null, cancellationToken);
 
         return suggestion is null
             ? new GenerateStudyPlanResult(false, null, new List<string>(), new List<string>())

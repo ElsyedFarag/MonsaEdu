@@ -12,6 +12,7 @@
     "cancel": "إلغاء",
     "edit": "تعديل",
     "delete": "حذف",
+    "contactWhatsApp": "تواصل معنا على واتساب",
     "confirm": "تأكيد",
     "close": "إغلاق",
     "back": "رجوع",
@@ -150,12 +151,25 @@
     }
   },
   "footer": {
+    "tagline": "منصة تعليمية أونلاين بتجمّع أفضل المدرسين لكل المراحل الدراسية في مكان واحد.",
+    "linksHeading": "روابط",
+    "home": "الرئيسية",
+    "browseSubjects": "تصفح المواد",
+    "becomeTeacher": "انضم كمدرس",
+    "legalHeading": "قانوني",
     "rights": "© {{year}} منصة المعلّم. جميع الحقوق محفوظة.",
     "privacyPolicy": "سياسة الخصوصية",
     "termsOfService": "الشروط والأحكام"
   },
   "dashboard": {
     "title": "لوحة التحكم"
+  },
+  "pwaInstall": {
+    "title": "ثبّت التطبيق على جهازك",
+    "description": "وصول أسرع من غير متصفح، وتقدر تفتحه حتى وانت أوفلاين",
+    "installButton": "تثبيت",
+    "dismissButton": "لأ، شكرًا",
+    "iosHint": "افتح قائمة المشاركة من المتصفح واختار \"إضافة إلى الشاشة الرئيسية\""
   },
   "nav": {
     "logout": "خروج",
@@ -199,10 +213,39 @@
     "backHome": "الرجوع للرئيسية"
   },
   "home": {
+    "heroEyebrow": "منصة تعليمية أونلاين",
     "heroTitle1": "ذاكر مادتك مع أفضل المدرسين،",
     "heroTitle2": "من غير ما تتحرك من مكانك",
     "heroSubtitle": "دروس مسجلة، بث مباشر، امتحانات إلكترونية، ومتابعة أول بأول لكل مرحلة دراسية.",
+    "heroCtaPrimary": "ابدأ التعلم مجانًا",
+    "heroCtaSecondary": "تصفح المواد",
+    "heroBecomeTeacher": "مدرّس؟ سجّل واعرض مادتك",
+    "alreadyHaveAccount": "عندك حساب بالفعل؟",
+    "stats": {
+      "students": "طالب",
+      "teachers": "مدرّس",
+      "courses": "مادة دراسية"
+    },
+    "heroMockup": {
+      "liveNow": "بث مباشر دلوقتي",
+      "lessonTitle": "مراجعة نهائية - الفصل الثالث",
+      "teacherName": "أ. سارة محمود",
+      "progressLabel": "تم إنجاز 8 من 12 درس",
+      "previewBadge": "معاينة مجانية"
+    },
+    "howItWorksTitle": "تبدأ إزاي؟",
+    "howItWorksSubtitle": "ثلاث خطوات بسيطة وتكون جاهز تذاكر",
+    "howItWorks": {
+      "step1Title": "اختار مادتك ومدرسك",
+      "step1Desc": "تصفح المواد الدراسية بكل المراحل، وشوف تقييمات المدرسين قبل ما تقرر.",
+      "step2Title": "اشترك وابدأ فورًا",
+      "step2Desc": "ادفع بأي وسيلة متاحة (بطاقة، محفظة إلكترونية، تحويل بنكي) ويتفعّل اشتراكك على طول.",
+      "step3Title": "ذاكر وتابع تقدمك",
+      "step3Desc": "دروس مسجلة تقدر تراجعها وقت ما تحب، وامتحانات إلكترونية تقيس مستواك أول بأول."
+    },
     "browseSubjects": "تصفح المواد الدراسية",
+    "featuredCourses": "الأكثر طلبًا",
+    "browseSubjectsSubtitle": "دوّر على مادتك بالاسم، أو فلتر بالمرحلة والمادة",
     "allGrades": "كل المراحل",
     "allSubjects": "كل المواد",
     "noCourses": "مفيش مواد متاحة بالفلاتر دي دلوقتي.",
@@ -223,7 +266,10 @@
       "q4": "أقدر أتواصل مع المدرس مباشرة؟",
       "a4": "أيوه، لو مشترك في مادته تقدر تراسله مباشرة من صفحة الرسائل."
     },
-    "searchPlaceholder": "دوّر على مادة أو مدرّس..."
+    "searchPlaceholder": "دوّر على مادة أو مدرّس...",
+    "closingCtaTitle": "لسه مذاكرتش النهاردة؟",
+    "closingCtaSubtitle": "سجّل دلوقتي وابدأ أول درس مجانًا في أي وقت يناسبك.",
+    "closingCtaButton": "إنشاء حساب مجاني"
   },
   "courseCard": {
     "free": "مجاني",
@@ -732,6 +778,18 @@
     "tabParentLinks": "ربط أولياء الأمور",
     "tabCourseReview": "مراجعة المواد",
     "tabPayments": "المدفوعات",
+    "tabAiUsage": "استخدام الذكاء الاصطناعي",
+    "aiUsageHint": "إحصائية آخر {{days}} يوم لاستخدام ميزات الذكاء الاصطناعي المتقدمة (بند 3.14).",
+    "aiUsageSuccessfulCalls": "استدعاءات ناجحة",
+    "aiUsageFailedCalls": "استدعاءات فشلت/مش متاحة",
+    "aiUsageEstimatedCost": "التكلفة التقديرية",
+    "aiUsageCostDisclaimer": "التكلفة دي تقديرية بناءً على متوسط سعر لكل استدعاء (قابل للتعديل في appsettings.json)، مش تكلفة فعلية دقيقة من فاتورة Anthropic.",
+    "aiUsageSuccessCount": "{{count}} ناجح",
+    "aiUsageFailedCount": "{{count}} فشل",
+    "aiFeatureGenerateExamQuestions": "توليد أسئلة الاختبار",
+    "aiFeatureSummarizeLesson": "تلخيص الدروس",
+    "aiFeatureStudyAssistantChat": "المساعد الدراسي",
+    "aiFeatureStudyPlan": "خطة المذاكرة المقترحة",
     "confirmTransfer": "تأكيد التحويل",
     "refund": "استرجاع",
     "refundReasonLabel": "سبب الاسترجاع",

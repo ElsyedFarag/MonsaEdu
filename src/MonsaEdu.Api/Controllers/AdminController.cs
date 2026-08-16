@@ -24,6 +24,7 @@ using MonsaEdu.Application.Features.Admin.Commands.UpsertPaymentMethodSetting;
 using MonsaEdu.Application.Features.Admin.Commands.UpdatePlatformSettings;
 using MonsaEdu.Application.Features.Admin.Queries.GetAds;
 using MonsaEdu.Application.Features.Admin.Queries.GetAuditLogs;
+using MonsaEdu.Application.Features.Admin.Queries.GetAiUsageSummary;
 using MonsaEdu.Application.Features.Admin.Queries.GetCoursesForReview;
 using MonsaEdu.Application.Features.Admin.Queries.GetDashboardStats;
 using MonsaEdu.Application.Features.Admin.Queries.GetPaymentMethodSettings;
@@ -266,6 +267,13 @@ public class AdminController : ControllerBase
     [HttpGet("audit-logs")]
     [Authorize(Policy = "SuperAdminOnly")]
     public async Task<ActionResult<List<AuditLogItemDto>>> GetAuditLogs([FromQuery] GetAuditLogsQuery query)
+        => Ok(await _mediator.Send(query));
+
+    // ===== استخدام وتكلفة ميزات الذكاء الاصطناعي (بند 3.14) =====
+
+    [HttpGet("ai-usage")]
+    [Authorize(Policy = PermissionCodes.ReportsView)]
+    public async Task<ActionResult<AiUsageSummaryDto>> GetAiUsageSummary([FromQuery] GetAiUsageSummaryQuery query)
         => Ok(await _mediator.Send(query));
 
     // نظرة عامة على نظام الإحالة لكل المنصة - لمتابعة/تدقيق الإدارة (راجع ReferralsController

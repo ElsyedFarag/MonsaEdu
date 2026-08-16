@@ -93,4 +93,22 @@ public class GenerateStudyPlanCommandHandlerTests
         Assert.False(result.IsAvailable);
         Assert.Empty(aiClient.SnapshotsReceived);
     }
+
+    // بند تتبّع الاستخدام والتكلفة - كل استدعاء (ناجح أو مش متاح) لازم يتسجّل بمفتاح الميزة الصح
+    [Fact]
+    public async Task Generate_SuccessfulCall_RecordsUsageLogAsSuccessful()
+    {
+        using var db = TestDbContextFactory.Create();
+        var aiClient = new FakeStudyAssistantAiClient();
+        var sender = new FakeSender();
+        var handler = CreateHandler(db, aiClient, sender);
+
+        await handler.Handle(new GenerateStudyPlanCommand(StudentId), CancellationToken.None);
+
+        var log = Assert.Single(db.AiUsageLogs);
+        Assert.Equal(MonsaEdu.Domain.Constants.AiUsageFeatureKeys.StudyPlan, log.FeatureKey);
+        Assert.Equal(StudentId, log.UserId);
+        Assert.Equal("Student", log.UserRole);
+        Assert.True(log.WasSuccessful);
+    }
 }

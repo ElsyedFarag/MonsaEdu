@@ -2,8 +2,10 @@ using MediatR;
 using Microsoft.EntityFrameworkCore;
 using FluentValidation;
 using MonsaEdu.Application.Common.Exceptions;
+using MonsaEdu.Application.Common.Extensions;
 using MonsaEdu.Application.Common.Interfaces;
 using MonsaEdu.Application.Features.Admin.Queries.GetPlatformSettings;
+using MonsaEdu.Domain.Constants;
 using MonsaEdu.Domain.Enums;
 
 namespace MonsaEdu.Application.Features.Exams.Commands.GenerateExamQuestions;
@@ -68,7 +70,10 @@ public class GenerateExamQuestionsCommandHandler : IRequestHandler<GenerateExamQ
         // "شغّالين" مع بعض (راجع الشرح في PlatformSettingKeys.EducationalContentAiEnabled)
         var platformSettings = await _mediator.Send(new GetPlatformSettingsQuery(), cancellationToken);
         if (!platformSettings.EducationalContentAiEnabled || !_aiClient.IsEnabled)
+        {
+            await _db.RecordAiUsageAsync(AiUsageFeatureKeys.GenerateExamQuestions, request.TeacherId, "Teacher", wasSuccessful: false, cancellationToken);
             return new GenerateExamQuestionsResult(false, subjectId, new List<GeneratedQuestionDto>());
+        }
 
         // أول ملف مرفق يبدو إنه PDF (بحسب النوع أو امتداد الرابط) - راجع التعليق في
         // IRemoteFileDownloader عن سبب استخدام الملف الخام بدل استخراج نص يدوي
@@ -96,7 +101,10 @@ public class GenerateExamQuestionsCommandHandler : IRequestHandler<GenerateExamQ
 
         var result = await _aiClient.GenerateQuestionsAsync(aiRequest, cancellationToken);
         if (result is null)
+        {
+            await _db.RecordAiUsageAsync(AiUsageFeatureKeys.GenerateExamQuestions, request.TeacherId, "Teacher", wasSuccessful: false, cancellationToken);
             return new GenerateExamQuestionsResult(false, subjectId, new List<GeneratedQuestionDto>());
+        }
 
         var questions = result.Questions
             .Select(q => new GeneratedQuestionDto(
@@ -104,6 +112,7 @@ public class GenerateExamQuestionsCommandHandler : IRequestHandler<GenerateExamQ
                 q.Choices.Select(c => new GeneratedChoiceDto(c.ChoiceText, c.IsCorrect)).ToList()))
             .ToList();
 
+        await _db.RecordAiUsageAsync(AiUsageFeatureKeys.GenerateExamQuestions, request.TeacherId, "Teacher", wasSuccessful: true, cancellationToken);
         return new GenerateExamQuestionsResult(true, subjectId, questions);
     }
 }

@@ -59,6 +59,10 @@ services:
     volumes:
       # الملفات المرفوعة (فيديوهات/صور) لازم تتخزن خارج الكونتينر عشان متتمسحش عند إعادة البناء
       - api-uploads:/app/uploads
+      # نفس المبدأ لملفات اللوج (Serilog rolling file) - عشان تفضل موجودة للمراجعة حتى لو الكونتينر
+      # اتعمله recreate (مش بس restart)، ولو حابب تتصفحها بسهولة وقت التطوير المحلي بدون ما تدخل
+      # الكونتينر، بدّل هنا لـ "./logs:/app/logs" بدل الـ named volume
+      - api-logs:/app/logs
     restart: unless-stopped
 
   frontend:
@@ -79,3 +83,4 @@ services:
 volumes:
   sqlserver-data:
   api-uploads:
+  api-logs:

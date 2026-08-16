@@ -93,8 +93,8 @@ function EditCourseModal({ course, onClose, onSaved }: { course: CourseDetails; 
   return (
     <Modal title={t("courseManage.editCourseTitle")} onClose={onClose}>
       <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-        <Input label={t("teacherCourses.courseTitle")} value={title} onChange={(e) => setTitle(e.target.value)} required />
-        <Textarea label={t("teacherCourses.description")} value={description} onChange={(e) => setDescription(e.target.value)} />
+        <Input label={t("teacherCourses.courseTitle")} name="courseTitle" value={title} onChange={(e) => setTitle(e.target.value)} required />
+        <Textarea label={t("teacherCourses.description")} name="description" value={description} onChange={(e) => setDescription(e.target.value)} />
         <FileUploadField
           label={t("courseManage.coverImageOptional")}
           purpose="course-cover"
@@ -103,14 +103,14 @@ function EditCourseModal({ course, onClose, onSaved }: { course: CourseDetails; 
           onChange={setCoverImageUrl}
         />
         <div className="grid grid-cols-2 gap-3">
-          <Select label={t("teacherCourses.grade")} value={gradeId} onChange={(e) => setGradeId(e.target.value)} required>
+          <Select label={t("teacherCourses.grade")} name="grade" value={gradeId} onChange={(e) => setGradeId(e.target.value)} required>
             {grades.map((g) => (
               <option key={g.id} value={g.id}>
                 {g.name}
               </option>
             ))}
           </Select>
-          <Select label={t("teacherCourses.subject")} value={subjectId} onChange={(e) => setSubjectId(e.target.value)} required>
+          <Select label={t("teacherCourses.subject")} name="subject" value={subjectId} onChange={(e) => setSubjectId(e.target.value)} required>
             {subjects.map((s) => (
               <option key={s.id} value={s.id}>
                 {s.name}
@@ -118,7 +118,7 @@ function EditCourseModal({ course, onClose, onSaved }: { course: CourseDetails; 
             ))}
           </Select>
         </div>
-        <Input label={t("teacherCourses.price")} type="number" min={0} value={price} onChange={(e) => setPrice(e.target.value)} required />
+        <Input label={t("teacherCourses.price")} name="price" type="number" min={0} value={price} onChange={(e) => setPrice(e.target.value)} required />
         {error && <p className="text-sm text-clay">{error}</p>}
         <Button type="submit" isLoading={isSubmitting}>
           {t("courseManage.saveChanges")}
@@ -231,15 +231,15 @@ function LessonFormModal({
         </div>
       ) : (
         <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-          <Input label={t("courseManage.lessonTitle")} value={title} onChange={(e) => setTitle(e.target.value)} required />
+          <Input label={t("courseManage.lessonTitle")} name="lessonTitle" value={title} onChange={(e) => setTitle(e.target.value)} required />
           <FileUploadField label={t("courseManage.uploadLessonVideo")} purpose="lesson-video" accept="video/*" value={videoUrl} onChange={setVideoUrl} />
           <Input
-            label={t("courseManage.orPasteExternalVideoLink")}
+            label={t("courseManage.orPasteExternalVideoLink")} name="orPasteExternalVideoLink"
             value={videoUrl}
             onChange={(e) => setVideoUrl(e.target.value)}
             placeholder="https://..."
           />
-          <Input label={t("courseManage.videoDurationMinutes")} type="number" min={0} value={durationMinutes} onChange={(e) => setDurationMinutes(e.target.value)} />
+          <Input label={t("courseManage.videoDurationMinutes")} name="videoDurationMinutes" type="number" min={0} value={durationMinutes} onChange={(e) => setDurationMinutes(e.target.value)} />
           <label className="flex items-center gap-2 text-sm font-bold text-ink">
             <input type="checkbox" checked={isFreePreview} onChange={(e) => setIsFreePreview(e.target.checked)} className="h-4 w-4 accent-ink" />
             {t("courseManage.freePreviewLabel")}
@@ -379,18 +379,18 @@ function GenerateQuestionsModal({ lessonId, subjectId, onClose, onSaved }: { les
       {step === "form" ? (
         <form onSubmit={handleGenerate} className="flex flex-col gap-4">
           <p className="text-sm text-slate">{t("aiFeatures.generateQuestionsHint")}</p>
-          <Input label={t("aiFeatures.questionCount")} type="number" min={1} max={20} value={questionCount} onChange={(e) => setQuestionCount(e.target.value)} required />
-          <Select label={t("createExam.questionType")} value={questionType} onChange={(e) => setQuestionType(e.target.value as "MCQ" | "TrueFalse")}>
+          <Input label={t("aiFeatures.questionCount")} name="questionCount" type="number" min={1} max={20} value={questionCount} onChange={(e) => setQuestionCount(e.target.value)} required />
+          <Select label={t("createExam.questionType")} name="questionType" value={questionType} onChange={(e) => setQuestionType(e.target.value as "MCQ" | "TrueFalse")}>
             <option value="MCQ">{t("questionTypes.MCQ")}</option>
             <option value="TrueFalse">{t("questionTypes.TrueFalse")}</option>
           </Select>
-          <Select label={t("aiFeatures.difficulty")} value={difficulty} onChange={(e) => setDifficulty(e.target.value as "Easy" | "Medium" | "Hard")}>
+          <Select label={t("aiFeatures.difficulty")} name="difficulty" value={difficulty} onChange={(e) => setDifficulty(e.target.value as "Easy" | "Medium" | "Hard")}>
             <option value="Easy">{t("difficulty.Easy")}</option>
             <option value="Medium">{t("difficulty.Medium")}</option>
             <option value="Hard">{t("difficulty.Hard")}</option>
           </Select>
           <Textarea
-            label={t("aiFeatures.extraInstructionsOptional")}
+            label={t("aiFeatures.extraInstructionsOptional")} name="extraInstructionsOptional"
             value={extraInstructions}
             onChange={(e) => setExtraInstructions(e.target.value)}
             placeholder={t("aiFeatures.extraInstructionsPlaceholder")}
@@ -473,10 +473,10 @@ function AddAssignmentModal({ courseId, onClose, onCreated }: { courseId: number
   return (
     <Modal title={t("courseManage.addNewAssignment")} onClose={onClose}>
       <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-        <Input label={t("courseManage.assignmentTitle")} value={title} onChange={(e) => setTitle(e.target.value)} required />
-        <Textarea label={t("teacherCourses.description")} value={description} onChange={(e) => setDescription(e.target.value)} />
-        <Input label={t("courseManage.dueDate")} type="datetime-local" value={dueDate} onChange={(e) => setDueDate(e.target.value)} required />
-        <Input label={t("courseManage.maxMarks")} type="number" min={0} value={maxMarks} onChange={(e) => setMaxMarks(e.target.value)} />
+        <Input label={t("courseManage.assignmentTitle")} name="assignmentTitle" value={title} onChange={(e) => setTitle(e.target.value)} required />
+        <Textarea label={t("teacherCourses.description")} name="description2" value={description} onChange={(e) => setDescription(e.target.value)} />
+        <Input label={t("courseManage.dueDate")} name="dueDate" type="datetime-local" value={dueDate} onChange={(e) => setDueDate(e.target.value)} required />
+        <Input label={t("courseManage.maxMarks")} name="maxMarks" type="number" min={0} value={maxMarks} onChange={(e) => setMaxMarks(e.target.value)} />
         {error && <p className="text-sm text-clay">{error}</p>}
         <Button type="submit" isLoading={isSubmitting}>
           {t("courseManage.addAssignment")}
@@ -521,11 +521,11 @@ function AddLiveSessionModal({ courseId, onClose, onCreated }: { courseId: numbe
   return (
     <Modal title={t("courseManage.scheduleLive")} onClose={onClose}>
       <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-        <Input label={t("courseManage.sessionTitle")} value={title} onChange={(e) => setTitle(e.target.value)} required />
-        <Input label={t("courseManage.provider")} value={provider} onChange={(e) => setProvider(e.target.value)} required />
-        <Input label={t("courseManage.meetingLink")} value={meetingUrl} onChange={(e) => setMeetingUrl(e.target.value)} placeholder="https://..." />
-        <Input label={t("courseManage.scheduledAt")} type="datetime-local" value={scheduledAt} onChange={(e) => setScheduledAt(e.target.value)} required />
-        <Input label={t("createExam.durationMinutes")} type="number" min={0} value={durationMinutes} onChange={(e) => setDurationMinutes(e.target.value)} />
+        <Input label={t("courseManage.sessionTitle")} name="sessionTitle" value={title} onChange={(e) => setTitle(e.target.value)} required />
+        <Input label={t("courseManage.provider")} name="provider" value={provider} onChange={(e) => setProvider(e.target.value)} required />
+        <Input label={t("courseManage.meetingLink")} name="meetingLink" value={meetingUrl} onChange={(e) => setMeetingUrl(e.target.value)} placeholder="https://..." />
+        <Input label={t("courseManage.scheduledAt")} name="scheduledAt" type="datetime-local" value={scheduledAt} onChange={(e) => setScheduledAt(e.target.value)} required />
+        <Input label={t("createExam.durationMinutes")} name="durationMinutes" type="number" min={0} value={durationMinutes} onChange={(e) => setDurationMinutes(e.target.value)} />
         {error && <p className="text-sm text-clay">{error}</p>}
         <Button type="submit" isLoading={isSubmitting}>
           {t("courseManage.scheduleSession")}
@@ -920,7 +920,7 @@ export function CourseManagePage() {
             ) : (
               <form onSubmit={handleIssueCertificate} className="flex flex-col gap-3 sm:flex-row sm:items-end">
                 <Select
-                  label={t("courseManage.student")}
+                  label={t("courseManage.student")} name="student"
                   value={issueStudentId}
                   onChange={(e) => setIssueStudentId(e.target.value)}
                   className="flex-1"
@@ -934,7 +934,7 @@ export function CourseManagePage() {
                   ))}
                 </Select>
                 <Input
-                  label={t("courseManage.certificateDesignUrl")}
+                  label={t("courseManage.certificateDesignUrl")} name="certificateDesignUrl"
                   placeholder="https://..."
                   value={issueCertUrl}
                   onChange={(e) => setIssueCertUrl(e.target.value)}

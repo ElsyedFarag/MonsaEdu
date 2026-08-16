@@ -129,7 +129,7 @@ export function SocialLoginButtons() {
         <p className="text-sm font-bold text-ink">
           {t("socialLogin.welcome", { name: pending.suggestedFullName ?? "" })}
         </p>
-        <Select label={t("auth.register.grade")} value={gradeId} onChange={(e) => setGradeId(e.target.value)} required>
+        <Select label={t("auth.register.grade")} name="grade" value={gradeId} onChange={(e) => setGradeId(e.target.value)} required>
           <option value="">{t("socialLogin.choose")}</option>
           {grades.map((g) => (
             <option key={g.id} value={g.id}>

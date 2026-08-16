@@ -1,8 +1,10 @@
 using MediatR;
 using Microsoft.EntityFrameworkCore;
 using MonsaEdu.Application.Common.Exceptions;
+using MonsaEdu.Application.Common.Extensions;
 using MonsaEdu.Application.Common.Interfaces;
 using MonsaEdu.Application.Features.Admin.Queries.GetPlatformSettings;
+using MonsaEdu.Domain.Constants;
 using MonsaEdu.Domain.Entities;
 using MonsaEdu.Domain.Enums;
 
@@ -54,12 +56,26 @@ public class SummarizeLessonCommandHandler : IRequestHandler<SummarizeLessonComm
                 throw new ForbiddenAccessException();
         }
 
+        // مين اللي بيسأل - محتاجينه لتسجيل الاستخدام (راجع RecordAiUsageAsync) بغض النظر عن نتيجة
+        // الطلب. لو إدارة (مش طالب ولا مدرس)، بنسجّل بدون معرّف مستخدم مرتبط (نادر جدًا عمليًا)
+        var (usageUserId, usageUserRole) = request.StudentId is not null
+            ? (request.StudentId, "Student")
+            : request.TeacherId is not null
+                ? (request.TeacherId, "Teacher")
+                : ((int?)null, "Staff");
+
         if (!_aiClient.IsEnabled)
+        {
+            await _db.RecordAiUsageAsync(AiUsageFeatureKeys.SummarizeLesson, usageUserId, usageUserRole, wasSuccessful: false, cancellationToken);
             return new SummarizeLessonResult(false, null, new List<string>());
+        }
 
         var platformSettings = await _mediator.Send(new GetPlatformSettingsQuery(), cancellationToken);
         if (!platformSettings.EducationalContentAiEnabled)
+        {
+            await _db.RecordAiUsageAsync(AiUsageFeatureKeys.SummarizeLesson, usageUserId, usageUserRole, wasSuccessful: false, cancellationToken);
             return new SummarizeLessonResult(false, null, new List<string>());
+        }
 
         var pdfFile = lesson.Files.FirstOrDefault(f =>
             (f.FileType?.Contains("pdf", StringComparison.OrdinalIgnoreCase) ?? false) ||
@@ -75,6 +91,8 @@ public class SummarizeLessonCommandHandler : IRequestHandler<SummarizeLessonComm
 
         var aiRequest = new SummarizeContentAiRequest(lesson.Title, lesson.Course.Title, SourceText: null, pdfBase64, pdfFile?.FileName);
         var result = await _aiClient.SummarizeAsync(aiRequest, cancellationToken);
+
+        await _db.RecordAiUsageAsync(AiUsageFeatureKeys.SummarizeLesson, usageUserId, usageUserRole, wasSuccessful: result is not null, cancellationToken);
 
         return result is null
             ? new SummarizeLessonResult(false, null, new List<string>())

@@ -28,6 +28,18 @@ export async function fetchFeaturedReviews() {
   return data;
 }
 
+export interface PlatformStats {
+  studentsCount: number;
+  teachersCount: number;
+  coursesCount: number;
+  subscriptionsCount: number;
+}
+
+export async function fetchPlatformStats() {
+  const { data } = await apiClient.get<PlatformStats>("/home/platform-stats");
+  return data;
+}
+
 export interface TeacherProfile {
   teacherId: number;
   fullName: string;

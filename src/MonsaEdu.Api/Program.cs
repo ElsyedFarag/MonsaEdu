@@ -16,8 +16,53 @@ using MonsaEdu.Infrastructure;
 using MonsaEdu.Infrastructure.Hubs;
 using MonsaEdu.Infrastructure.Identity;
 using System.Threading.RateLimiting;
+using Serilog;
+using Serilog.Events;
+using Serilog.Exceptions;
+
+// Bootstrap logger: بيشتغل قبل ما الـ Host يتبني بالكامل، عشان نقدر نلقط ونسجّل أي Exception
+// يحصل أثناء تهيئة الخدمات نفسها (مثلًا فشل قراءة appsettings أو مشكلة في DI) - بدون ده، أي كراش
+// في المرحلة دي كان بيروح على الـ Console الافتراضي بس (أو يختفي تمامًا لو الـ process اتلف فجأة
+// جوّه Docker) من غير أي أثر منظم نقدر نبحث فيه بعدين.
+Log.Logger = new LoggerConfiguration()
+    .MinimumLevel.Information()
+    .Enrich.FromLogContext()
+    .WriteTo.Console()
+    .CreateBootstrapLogger();
+
+try
+{
+    Log.Information("بدء تشغيل MonsaEdu API...");
 
 var builder = WebApplication.CreateBuilder(args);
+
+// استبدال الـ Logging provider الافتراضي بـ Serilog، مُهيّأ من قسم "Serilog" في appsettings.json
+// (لو موجود) + الإعدادات البرمجية هنا كقيم افتراضية. المزايا الأساسية اللي بنكسبها هنا:
+// - Structured Logging: كل log بيتسجل كـ JSON مع بياناته منظمة (مش نص حر بس)، فيبقى ممكن تبحث/تفلتر
+//   فيه فعليًا في أدوات زي Seq/ELK/Grafana Loki بدل ما تفتش يدوي في ملف نصي ضخم
+// - RequestId/CorrelationId تلقائي لكل طلب (عبر UseSerilogRequestLogging تحت) - فتقدر تتبّع كل
+//   اللوجات المرتبطة بطلب واحد بعينه حتى لو المشكلة عبرت أكتر من Handler/Service
+// - ملفات دوّارة يوميًا (Rolling File) بدل ملف واحد بيكبر لحد ما يبوّظ القرص
+builder.Host.UseSerilog((context, services, loggerConfig) =>
+{
+    loggerConfig
+        .ReadFrom.Configuration(context.Configuration)
+        .ReadFrom.Services(services)
+        .Enrich.FromLogContext()
+        .Enrich.WithExceptionDetails()
+        .Enrich.WithProperty("Application", "MonsaEdu.Api")
+        .Enrich.WithEnvironmentName()
+        .MinimumLevel.Override("Microsoft.AspNetCore", LogEventLevel.Warning)
+        .MinimumLevel.Override("Microsoft.EntityFrameworkCore", LogEventLevel.Warning)
+        .WriteTo.Console(outputTemplate:
+            "[{Timestamp:HH:mm:ss} {Level:u3}] {SourceContext}{NewLine}{Message:lj}{NewLine}{Exception}")
+        .WriteTo.File(
+            path: "logs/monsaedu-.log",
+            rollingInterval: RollingInterval.Day,
+            retainedFileCountLimit: 30,
+            outputTemplate:
+                "{Timestamp:yyyy-MM-dd HH:mm:ss.fff zzz} [{Level:u3}] {SourceContext}{NewLine}{Message:lj}{NewLine}{Exception}");
+});
 
 // رفع حد حجم الطلب الافتراضي في Kestrel (~28.6 ميجابايت) عشان رفع فيديوهات الدروس (لحد 2 جيجابايت) ميترفضش
 // قبل ما يوصل لمنطق التحقق بتاعنا في FilesController. الحدود الفعلية لكل نوع رفع متحكم فيها هناك تحديدًا
@@ -29,6 +74,14 @@ builder.WebHost.ConfigureKestrel(options =>
 // ===== الخدمات =====
 builder.Services.AddApplication();
 builder.Services.AddInfrastructure(builder.Configuration);
+
+// فحص صحة حقيقي: بيتأكد إن قاعدة البيانات فعليًا قادرة يتوصلها (مش بس إن الـ API نفسه شغال).
+// عكس /health القديم اللي كان بيرجع "healthy" دايمًا حتى لو الداتابيز واقعة تمامًا - فايدته
+// كانت شكلية بس (أي Load Balancer هيفضل يوجّه traffic لسيرفر مش قادر يخدم أي طلب حقيقي فيه بيانات).
+// بنستخدم IHealthCheck يدوي (CanConnectAsync) بدل حزمة Microsoft.Extensions.Diagnostics.HealthChecks.EntityFrameworkCore
+// عشان نتفادى إضافة NuGet package جديد لحاجة بسيطة زي دي.
+builder.Services.AddHealthChecks()
+    .AddCheck<MonsaEdu.Api.Health.DatabaseHealthCheck>("database", tags: new[] { "ready" });
 
 builder.Services.AddControllers()
     .AddJsonOptions(options =>
@@ -239,6 +292,20 @@ var app = builder.Build();
 
 app.UseForwardedHeaders(forwardedHeadersOptions);
 
+// بيسجّل سطر واحد منظم لكل طلب HTTP (Method + Path + StatusCode + المدة بالميلي ثانية)، بديل عن
+// اللوجات الافتراضية المبعثرة (كذا سطر Information لكل طلب من ASP.NET Core نفسه). لازم يجي بدري
+// في الـ Pipeline عشان يقيس المدة الكاملة الفعلية للطلب من أوله لآخره
+app.UseSerilogRequestLogging(options =>
+{
+    // بنستبعد /health/live و/health/ready من اللوج عشان منغرقش اللوج بآلاف السطور المتكررة
+    // من فحوصات Load Balancer الدورية (كل كام ثانية) اللي مالهاش قيمة تشخيصية حقيقية
+    options.GetLevel = (httpContext, elapsed, ex) =>
+        ex != null ? LogEventLevel.Error
+        : httpContext.Request.Path.StartsWithSegments("/health") ? LogEventLevel.Verbose
+        : httpContext.Response.StatusCode > 499 ? LogEventLevel.Error
+        : LogEventLevel.Information;
+});
+
 // ===== تجهيز قاعدة البيانات + البيانات الأساسية (Roles/Permissions/Governorates/Grades) =====
 using (var scope = app.Services.CreateScope())
 {
@@ -305,9 +372,38 @@ app.UseAuthentication();
 app.UseRateLimiter();
 app.UseAuthorization();
 
-// نقطة فحص صحة بسيطة متاحة دايمًا في أي بيئة (Development أو Production) - عشان أي أداة
-// مراقبة/Load Balancer خارجية تقدر تتأكد إن السيرفر شغال؛ عكس /swagger اللي بيتفعّل بس في Development
-app.MapGet("/health", () => Results.Ok(new { status = "healthy" })).AllowAnonymous();
+// نقطتين فحص صحة متاحتين دايمًا في أي بيئة (Development أو Production)، متفرّقتين عن قصد لأنهم
+// بيجاوبوا سؤالين مختلفين (نفس التفرقة المعروفة في Kubernetes/Docker Swarm بين Liveness وReadiness):
+//
+// - /health/live: "الـ process نفسه شغال؟" - رد سريع بدون أي I/O، مفيش فحص لقاعدة البيانات هنا عمدًا.
+//   لو ده فشل، معناها الـ process تعلّق أو مات فعلًا - القرار المناسب هنا "Restart الحاوية".
+// - /health/ready: "السيرفر جاهز يخدم طلبات فيها بيانات فعلًا؟" - بيتحقق من الاتصال بقاعدة البيانات
+//   حقيقةً (راجع DatabaseHealthCheck). لو ده فشل بينما /health/live لسه ناجح، معناها المشكلة في
+//   الاتصال بالداتابيز مش في الـ API نفسه - القرار المناسب هنا "وقف توجيه Traffic ده الـ instance"
+//   (مش Restart، لأن إعادة تشغيل الـ API نفسه مش هتصلّح مشكلة شبكة/قاعدة بيانات).
+//
+// عكس /swagger اللي بيتفعّل بس في Development.
+app.MapGet("/health/live", () => Results.Ok(new { status = "healthy" })).AllowAnonymous();
+
+app.MapHealthChecks("/health/ready", new Microsoft.AspNetCore.Diagnostics.HealthChecks.HealthCheckOptions
+{
+    ResponseWriter = async (httpContext, report) =>
+    {
+        httpContext.Response.ContentType = "application/json";
+        var payload = new
+        {
+            status = report.Status.ToString(),
+            checks = report.Entries.Select(e => new
+            {
+                name = e.Key,
+                status = e.Value.Status.ToString(),
+                description = e.Value.Description,
+                durationMs = e.Value.Duration.TotalMilliseconds
+            })
+        };
+        await httpContext.Response.WriteAsJsonAsync(payload);
+    }
+}).AllowAnonymous();
 
 app.MapControllers();
 app.MapHub<ChatHub>("/hubs/chat");
@@ -346,4 +442,19 @@ static FileExtensionContentTypeProvider CreateStaticFileContentTypeProvider()
     provider.Mappings[".m3u8"] = "application/vnd.apple.mpegurl";
     provider.Mappings[".ts"] = "video/mp2t";
     return provider;
+}
+}
+catch (Exception ex) when (ex is not Microsoft.Extensions.Hosting.HostAbortedException)
+{
+    // HostAbortedException بيتترمي عمدًا من `dotnet ef migrations` وأدوات EF Core CLI التانية
+    // (بتبني الـ Host جزئيًا بس عشان تقرأ إعدادات الاتصال، من غير ما تشغّله فعليًا) - لو سجّلناه
+    // كـ Fatal هنا هيبان وكأن فيه مشكلة حقيقية كل مرة حد يعمل migration جديدة، فبنستبعده عمدًا
+    Log.Fatal(ex, "MonsaEdu API فشل في الإقلاع");
+    throw;
+}
+finally
+{
+    // بيضمن إن آخر اللوجات (خصوصًا لو فيه Sink بيكتب بشكل غير متزامن) تتكتب فعليًا قبل ما الـ
+    // process يقفل، بدل ما تضيع لو الإقفال حصل فجأة
+    Log.CloseAndFlush();
 }

@@ -1,5 +1,5 @@
 import { apiClient } from "./client";
-import type { AdminUser, AuditLogItem, CourseForReview, DashboardStats, PendingParentLink, PendingTeacher } from "../../types/admin";
+import type { AdminUser, AiUsageSummary, AuditLogItem, CourseForReview, DashboardStats, PendingParentLink, PendingTeacher } from "../../types/admin";
 import type { AdItem, PaymentMethodSetting, PlatformSettings } from "../../types/adminSettings";
 import type { Subject } from "../../types/course";
 
@@ -48,6 +48,12 @@ export async function publishCourse(courseId: number, publish: boolean) {
 
 export async function fetchAuditLogs() {
   const { data } = await apiClient.get<AuditLogItem[]>("/admin/audit-logs");
+  return data;
+}
+
+// استخدام وتكلفة ميزات الذكاء الاصطناعي (بند 3.14) - افتراضيًا آخر 30 يوم لو مفيش تواريخ محددة
+export async function fetchAiUsageSummary(fromDate?: string, toDate?: string) {
+  const { data } = await apiClient.get<AiUsageSummary>("/admin/ai-usage", { params: { fromDate, toDate } });
   return data;
 }
 

@@ -514,7 +514,7 @@ function PlatformSettingsForm() {
           min={0}
           max={100}
           step="0.1"
-          label={t("adminSettings.teacherRevenueShareLabel")}
+          label={t("adminSettings.teacherRevenueShareLabel")} name="teacherRevenueShareLabel"
           value={value}
           onChange={(e) => setValue(e.target.value)}
           className="max-w-40"
@@ -615,13 +615,13 @@ function PaymentMethodsSettings() {
 
           <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
             <Input
-              label={t("adminSettings.displayNameOptional")}
+              label={t("adminSettings.displayNameOptional")} name="displayNameOptional"
               value={s.displayNameAr ?? ""}
               onChange={(e) => updateLocal(s.method, { displayNameAr: e.target.value })}
               placeholder={t(`paymentMethods.${s.method}`)}
             />
             <Input
-              label={t("adminSettings.studentInstructionsOptional")}
+              label={t("adminSettings.studentInstructionsOptional")} name="studentInstructionsOptional"
               value={s.instructions ?? ""}
               onChange={(e) => updateLocal(s.method, { instructions: e.target.value })}
               placeholder={t("adminSettings.instructionsPlaceholder")}
@@ -680,16 +680,16 @@ function AdFormModal({ ad, onClose, onSaved }: { ad: AdItem | null; onClose: () 
   return (
     <Modal title={ad ? t("adminSettings.editAd") : t("adminSettings.newAd")} onClose={onClose}>
       <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-        <Input label={t("adminSettings.adTitle")} value={title} onChange={(e) => setTitle(e.target.value)} required />
-        <Input label={t("adminSettings.imageUrl")} value={imageUrl} onChange={(e) => setImageUrl(e.target.value)} placeholder="https://..." />
-        <Input label={t("adminSettings.clickThroughLink")} value={linkUrl} onChange={(e) => setLinkUrl(e.target.value)} placeholder="https://..." />
+        <Input label={t("adminSettings.adTitle")} name="adTitle" value={title} onChange={(e) => setTitle(e.target.value)} required />
+        <Input label={t("adminSettings.imageUrl")} name="imageUrl" value={imageUrl} onChange={(e) => setImageUrl(e.target.value)} placeholder="https://..." />
+        <Input label={t("adminSettings.clickThroughLink")} name="clickThroughLink" value={linkUrl} onChange={(e) => setLinkUrl(e.target.value)} placeholder="https://..." />
 
         <div className="grid grid-cols-2 gap-3">
-          <Input label={t("adminSettings.startDateOptional")} type="date" value={startDate} onChange={(e) => setStartDate(e.target.value)} />
-          <Input label={t("adminSettings.endDateOptional")} type="date" value={endDate} onChange={(e) => setEndDate(e.target.value)} />
+          <Input label={t("adminSettings.startDateOptional")} name="startDateOptional" type="date" value={startDate} onChange={(e) => setStartDate(e.target.value)} />
+          <Input label={t("adminSettings.endDateOptional")} name="endDateOptional" type="date" value={endDate} onChange={(e) => setEndDate(e.target.value)} />
         </div>
 
-        <Input label={t("adminSettings.displayOrder")} type="number" value={displayOrder} onChange={(e) => setDisplayOrder(e.target.value)} />
+        <Input label={t("adminSettings.displayOrder")} name="displayOrder" type="number" value={displayOrder} onChange={(e) => setDisplayOrder(e.target.value)} />
 
         <label className="flex items-center gap-2 text-sm font-bold text-ink">
           <input
@@ -833,7 +833,7 @@ function CouponFormModal({ courses, onClose, onSaved }: { courses: CourseForRevi
     <Modal title={t("adminSettings.newCoupon")} onClose={onClose}>
       <form onSubmit={handleSubmit} className="flex flex-col gap-4">
         <Input
-          label={t("adminSettings.code")}
+          label={t("adminSettings.code")} name="code"
           value={code}
           onChange={(e) => setCode(e.target.value)}
           placeholder={t("adminSettings.codePlaceholder")}
@@ -841,12 +841,12 @@ function CouponFormModal({ courses, onClose, onSaved }: { courses: CourseForRevi
         />
 
         <div className="grid grid-cols-2 gap-3">
-          <Select label={t("adminSettings.discountType")} value={discountType} onChange={(e) => setDiscountType(e.target.value as DiscountType)}>
+          <Select label={t("adminSettings.discountType")} name="discountType" value={discountType} onChange={(e) => setDiscountType(e.target.value as DiscountType)}>
             <option value="Percentage">{t("adminSettings.percentage")}</option>
             <option value="Fixed">{t("adminSettings.fixedAmount")}</option>
           </Select>
           <Input
-            label={discountType === "Percentage" ? t("adminSettings.discountValuePercent") : t("adminSettings.discountValueAmount")}
+            label={discountType === "Percentage" ? t("adminSettings.discountValuePercent") : t("adminSettings.discountValueAmount")} name="discountValuePercent"
             type="number"
             min={1}
             max={discountType === "Percentage" ? 100 : undefined}
@@ -857,7 +857,7 @@ function CouponFormModal({ courses, onClose, onSaved }: { courses: CourseForRevi
           />
         </div>
 
-        <Select label={t("adminSettings.limitToCourseOptional")} value={courseId} onChange={(e) => setCourseId(e.target.value)}>
+        <Select label={t("adminSettings.limitToCourseOptional")} name="limitToCourseOptional" value={courseId} onChange={(e) => setCourseId(e.target.value)}>
           <option value="">{t("adminSettings.allCoursesOption")}</option>
           {courses.map((c) => (
             <option key={c.id} value={c.id}>
@@ -868,13 +868,13 @@ function CouponFormModal({ courses, onClose, onSaved }: { courses: CourseForRevi
 
         <div className="grid grid-cols-2 gap-3">
           <Input
-            label={t("adminSettings.maxUsageOptional")}
+            label={t("adminSettings.maxUsageOptional")} name="maxUsageOptional"
             type="number"
             min={1}
             value={maxUsage}
             onChange={(e) => setMaxUsage(e.target.value)}
           />
-          <Input label={t("adminSettings.expiryDateOptional")} type="date" value={expiryDate} onChange={(e) => setExpiryDate(e.target.value)} />
+          <Input label={t("adminSettings.expiryDateOptional")} name="expiryDateOptional" type="date" value={expiryDate} onChange={(e) => setExpiryDate(e.target.value)} />
         </div>
 
         {error && <p className="text-sm text-clay">{error}</p>}

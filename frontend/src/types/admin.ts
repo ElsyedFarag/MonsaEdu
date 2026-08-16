@@ -61,6 +61,24 @@ export interface AuditLogItem {
   createdAt: string;
 }
 
+// استخدام وتكلفة ميزات الذكاء الاصطناعي المتقدمة (بند 3.14) - راجع GetAiUsageSummaryQuery
+// بالباك إند عن حدود دقة التكلفة التقديرية (مش تتبّع Tokens فعلي)
+export interface AiUsageFeatureSummary {
+  featureKey: string;
+  successfulCalls: number;
+  failedOrUnavailableCalls: number;
+  estimatedCostUsd: number;
+}
+
+export interface AiUsageSummary {
+  fromDate: string;
+  toDate: string;
+  totalSuccessfulCalls: number;
+  totalFailedOrUnavailableCalls: number;
+  totalEstimatedCostUsd: number;
+  byFeature: AiUsageFeatureSummary[];
+}
+
 export interface CourseForReview {
   id: number;
   title: string;
