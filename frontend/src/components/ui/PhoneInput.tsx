@@ -92,7 +92,7 @@ function CountryDropdown({
         aria-expanded={isOpen}
         onClick={() => setIsOpen((v) => !v)}
         className={clsx(
-          "flex h-full w-[6.5rem] items-center gap-1.5 rounded-lg border bg-surface px-2.5 py-2.5 text-ink",
+          "flex h-full w-[5.25rem] items-center gap-1 rounded-lg border bg-surface px-2 py-2.5 text-ink sm:w-[6.5rem] sm:gap-1.5 sm:px-2.5",
           "focus:outline-none focus:ring-2 focus:ring-marker/60 focus:border-marker",
           "border-ink/15"
         )}
@@ -106,10 +106,7 @@ function CountryDropdown({
 
       {isOpen && (
         <div
-          className={clsx(
-            "absolute top-[calc(100%+0.375rem)] z-50 flex max-h-72 w-64 flex-col overflow-hidden rounded-xl border border-ink/10 bg-surface shadow-lg",
-            isArabic ? "end-0" : "start-0"
-          )}
+          className="absolute start-0 top-[calc(100%+0.375rem)] z-50 flex max-h-72 w-64 max-w-[calc(100vw-2rem)] flex-col overflow-hidden rounded-xl border border-ink/10 bg-surface shadow-lg"
         >
           <div className="flex items-center gap-2 border-b border-ink/10 px-3 py-2">
             <Search className="h-4 w-4 shrink-0 text-slate" />
@@ -202,7 +199,7 @@ export function PhoneInput({ label, value, onChange, required, error, id }: Phon
           onChange={(e) => composeAndEmit(dialCode, e.target.value)}
           placeholder="1012345678"
           className={clsx(
-            "flex-1 rounded-lg border bg-surface px-4 py-2.5 text-ink placeholder:text-slate/60",
+            "min-w-0 flex-1 rounded-lg border bg-surface px-3 py-2.5 text-ink placeholder:text-slate/60 sm:px-4",
             "focus:outline-none focus:ring-2 focus:ring-marker/60 focus:border-marker",
             isArabic ? "text-right" : "text-left",
             error ? "border-clay" : "border-ink/15"

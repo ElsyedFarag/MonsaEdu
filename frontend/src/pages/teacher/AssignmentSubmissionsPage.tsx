@@ -34,7 +34,7 @@ function SubmissionRow({ submission, onGraded }: { submission: AssignmentSubmiss
 
   return (
     <Card className="p-4">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <p className="font-bold text-ink">{submission.studentName}</p>
           <p className="text-sm text-slate">

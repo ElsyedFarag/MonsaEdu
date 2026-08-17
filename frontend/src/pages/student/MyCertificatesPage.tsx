@@ -44,7 +44,7 @@ export function MyCertificatesPage() {
       ) : (
         <div className="mt-6 space-y-3">
           {certificates.map((cert) => (
-            <Card key={cert.id} className="flex items-center justify-between p-4">
+            <Card key={cert.id} className="flex flex-wrap items-center justify-between gap-3 p-4">
               <div className="flex items-center gap-3">
                 <Award className="h-6 w-6 text-marker-dark" />
                 <div>

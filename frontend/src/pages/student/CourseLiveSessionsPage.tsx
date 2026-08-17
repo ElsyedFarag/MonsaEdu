@@ -81,7 +81,7 @@ export function CourseLiveSessionsPage() {
       ) : (
         <div className="mt-6 space-y-3">
           {sessions.map((s) => (
-            <Card key={s.id} className="flex items-center justify-between p-5">
+            <Card key={s.id} className="flex flex-wrap items-center justify-between gap-3 p-5">
               <div>
                 <span className="flex items-center gap-2 font-bold text-ink">
                   <Radio className="h-4 w-4 text-clay" />

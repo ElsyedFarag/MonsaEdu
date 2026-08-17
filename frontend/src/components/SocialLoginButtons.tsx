@@ -84,10 +84,14 @@ export function SocialLoginButtons() {
           client_id: GOOGLE_CLIENT_ID,
           callback: (response: { credential: string }) => finishLogin("Google", response.credential),
         });
+        // عرض الزرار ثابت بالبكسل من جوجل (مش بينفع تحطّله "100%") - فبنقيس عرض الحاوية الفعلي
+        // في اللحظة دي ونديه لجوجل، بدل عرض ثابت (320px) كان بيفيض برّا الكارت على شاشات
+        // الموبايل الضيقة (زي كارت auth بعرض حوالي 224-260px على شاشة صغيرة)
+        const containerWidth = googleButtonRef.current.offsetWidth || 320;
         google.accounts.id.renderButton(googleButtonRef.current, {
           theme: "outline",
           size: "large",
-          width: 320,
+          width: Math.min(Math.max(containerWidth, 200), 400),
           locale: i18n.language,
         });
       })

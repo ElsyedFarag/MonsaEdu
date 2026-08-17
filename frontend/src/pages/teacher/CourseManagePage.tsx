@@ -750,13 +750,13 @@ export function CourseManagePage() {
       </div>
       {deleteError && <p className="mt-2 text-sm text-clay">{deleteError}</p>}
 
-      <div className="mt-6 mb-6 flex gap-2 border-b border-ink/10">
+      <div className="mt-6 mb-6 flex gap-2 overflow-x-auto border-b border-ink/10">
         {tabs.map((tabItem) => (
           <button
             key={tabItem.key}
             onClick={() => setTab(tabItem.key)}
             className={clsx(
-              "px-4 py-2.5 text-sm font-bold border-b-2 -mb-px transition-colors",
+              "shrink-0 whitespace-nowrap px-4 py-2.5 text-sm font-bold border-b-2 -mb-px transition-colors",
               tab === tabItem.key ? "border-marker text-ink" : "border-transparent text-slate hover:text-ink"
             )}
           >
@@ -807,7 +807,7 @@ export function CourseManagePage() {
           </div>
           <div className="space-y-2">
             {assignments.map((a) => (
-              <Card key={a.id} className="flex items-center justify-between p-4">
+              <Card key={a.id} className="flex flex-wrap items-center justify-between gap-3 p-4">
                 <div>
                   <span className="font-bold text-ink">{a.title}</span>
                   <p className="text-sm text-slate">
@@ -834,7 +834,7 @@ export function CourseManagePage() {
           </div>
           <div className="space-y-2">
             {liveSessions.map((s) => (
-              <Card key={s.id} className="flex items-center justify-between p-4">
+              <Card key={s.id} className="flex flex-wrap items-center justify-between gap-3 p-4">
                 <div>
                   <span className="flex items-center gap-2 font-bold text-ink">
                     <Radio className="h-4 w-4 text-clay" />
@@ -884,7 +884,7 @@ export function CourseManagePage() {
           </div>
           <div className="space-y-2">
             {exams.map((exam) => (
-              <Card key={exam.examId} className="flex items-center justify-between p-4">
+              <Card key={exam.examId} className="flex flex-wrap items-center justify-between gap-3 p-4">
                 <div>
                   <span className="flex items-center gap-2 font-bold text-ink">
                     <FileText className="h-4 w-4 text-marker-dark" />
@@ -950,7 +950,7 @@ export function CourseManagePage() {
 
           <div className="space-y-2">
             {certificates.issued.map((cert) => (
-              <Card key={cert.id} className="flex items-center justify-between p-4">
+              <Card key={cert.id} className="flex flex-wrap items-center justify-between gap-3 p-4">
                 <div>
                   <span className="flex items-center gap-2 font-bold text-ink">
                     <Award className="h-4 w-4 text-pine" />

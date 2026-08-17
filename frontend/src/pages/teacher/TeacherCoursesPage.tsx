@@ -140,7 +140,7 @@ export function TeacherCoursesPage() {
         <div className="space-y-3">
           {courses.map((course) => (
             <Link key={course.id} to={`/dashboard/courses/${course.id}/manage`}>
-              <Card className="flex items-center justify-between p-5 transition-shadow hover:shadow-md">
+              <Card className="flex flex-wrap items-center justify-between gap-3 p-5 transition-shadow hover:shadow-md">
                 <div>
                   <p className="text-xs font-bold text-marker-dark">
                     {course.subjectName} · {course.gradeName}

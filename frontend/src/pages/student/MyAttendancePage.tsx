@@ -46,7 +46,7 @@ export function MyAttendancePage() {
       ) : (
         <div className="mt-6 space-y-2">
           {records.map((r) => (
-            <Card key={r.id} className="flex items-center justify-between p-4">
+            <Card key={r.id} className="flex flex-wrap items-center justify-between gap-3 p-4">
               <div>
                 <p className="font-bold text-ink">{r.courseTitle}</p>
                 <p className="text-sm text-slate">

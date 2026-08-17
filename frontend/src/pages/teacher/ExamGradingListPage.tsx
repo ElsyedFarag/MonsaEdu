@@ -42,7 +42,7 @@ export function ExamGradingListPage() {
       ) : (
         <div className="mt-6 space-y-2">
           {attempts.map((a) => (
-            <Card key={a.attemptId} className="flex items-center justify-between p-4">
+            <Card key={a.attemptId} className="flex flex-wrap items-center justify-between gap-3 p-4">
               <div>
                 <p className="font-bold text-ink">{a.studentName}</p>
                 <p className="text-sm text-slate">

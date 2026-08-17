@@ -185,7 +185,9 @@
     "searchMinChars": "Type at least 2 characters",
     "searchCoursesGroup": "Courses",
     "searchTeachersGroup": "Teachers",
-    "searchViewAll": "View all results for \"{{term}}\""
+    "searchViewAll": "View all results for \"{{term}}\"",
+    "openMenu": "Open menu",
+    "closeMenu": "Close menu"
   },
   "sidebar": {
     "dashboard": "Dashboard",

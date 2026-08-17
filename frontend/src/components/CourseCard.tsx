@@ -40,7 +40,7 @@ export const CourseCard = memo(function CourseCard({ course }: { course: CourseC
   }
 
   return (
-    <Link to={`/courses/${course.id}`}>
+    <Link to={`/courses/${course.id}`} className="block h-full">
       <Card className="group h-full overflow-hidden transition-shadow hover:shadow-md">
         <div className="relative h-36 w-full overflow-hidden bg-ink">
           {course.coverImageUrl ? (

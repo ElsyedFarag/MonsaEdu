@@ -128,7 +128,7 @@ export function LoginPage() {
           <span className="highlight-mark">{t("auth.login.twoFactor.title")}</span>
         </h1>
 
-        <Card className="p-8">
+        <Card className="p-6 sm:p-8">
           <div className="mb-5 flex items-start gap-3 rounded-xl bg-pine-light p-4 text-pine">
             <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0" />
             <p className="text-sm font-bold">{t("auth.login.twoFactor.instructions")}</p>
@@ -169,7 +169,7 @@ export function LoginPage() {
         <span className="highlight-mark">{t("auth.login.title")}</span>
       </h1>
 
-      <Card className="p-8">
+      <Card className="p-6 sm:p-8">
         <form onSubmit={handleSubmit} className="flex flex-col gap-5">
           {mode === "phone" ? (
             <PhoneInput

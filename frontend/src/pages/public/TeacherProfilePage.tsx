@@ -106,7 +106,7 @@ export function TeacherProfilePage() {
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             {reviews.items.map((r) => (
               <Card key={r.id} className="p-5">
-                <div className="flex items-center justify-between">
+                <div className="flex flex-wrap items-center justify-between gap-3">
                   <p className="font-bold text-ink">{r.studentName}</p>
                   <StarRating value={r.rating} size={14} />
                 </div>

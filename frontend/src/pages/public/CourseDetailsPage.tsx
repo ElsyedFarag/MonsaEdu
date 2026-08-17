@@ -84,7 +84,7 @@ export function CourseDetailsPage() {
 
       {course.description && <p className="mt-6 leading-relaxed text-ink/80">{course.description}</p>}
 
-      <Card className="mt-8 flex items-center justify-between p-6">
+      <Card className="mt-8 flex flex-wrap items-center justify-between gap-4 p-6">
         <div>
           <p className="text-sm text-slate">{t("courseDetails.subscriptionPrice")}</p>
           <p className="font-display text-2xl font-extrabold text-ink">
@@ -108,7 +108,7 @@ export function CourseDetailsPage() {
           {course.lessons.map((lesson) => {
             const content = (
               <Card
-                className={`flex items-center justify-between p-4 ${
+                className={`flex flex-wrap items-center justify-between gap-3 p-4 ${
                   lesson.isFreePreview ? "transition-colors hover:bg-ink/5" : "opacity-70"
                 }`}
               >

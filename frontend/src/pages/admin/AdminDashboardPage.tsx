@@ -105,7 +105,7 @@ function OverviewTab() {
           <h3 className="mb-3 font-display text-lg font-bold text-ink">{t("adminDashboard.topCourses")}</h3>
           <div className="space-y-2">
             {stats.topCourses.map((c, i) => (
-              <Card key={c.courseId} className="flex items-center justify-between p-4">
+              <Card key={c.courseId} className="flex flex-wrap items-center justify-between gap-3 p-4">
                 <div className="flex items-center gap-3">
                   <span className="flex h-7 w-7 items-center justify-center rounded-full bg-marker/20 text-sm font-bold text-marker-dark">
                     {i + 1}
@@ -176,7 +176,7 @@ function UsersTab() {
       ) : (
         <div className="space-y-2">
           {users.map((user) => (
-            <Card key={user.id} className="flex items-center justify-between p-4">
+            <Card key={user.id} className="flex flex-wrap items-center justify-between gap-3 p-4">
               <div>
                 <p className="font-bold text-ink">{user.fullName}</p>
                 <p className="text-sm text-slate">
@@ -228,7 +228,7 @@ function PendingTeachersTab() {
   return (
     <div className="space-y-2">
       {teachers.map((teacher) => (
-        <Card key={teacher.teacherId} className="flex items-center justify-between p-4">
+        <Card key={teacher.teacherId} className="flex flex-wrap items-center justify-between gap-3 p-4">
           <div>
             <p className="font-bold text-ink">{teacher.fullName}</p>
             <p className="text-sm text-slate">{teacher.email ?? teacher.phone}</p>
@@ -281,7 +281,7 @@ function PendingParentLinksTab() {
   return (
     <div className="space-y-2">
       {links.map((l) => (
-        <Card key={l.linkId} className="flex items-center justify-between p-4">
+        <Card key={l.linkId} className="flex flex-wrap items-center justify-between gap-3 p-4">
           <p className="text-ink">
             {t("adminDashboard.linkRequestText", { parent: l.parentName, student: l.studentName })}
           </p>
@@ -347,7 +347,7 @@ function CoursesReviewTab() {
       ) : (
         <div className="space-y-2">
           {courses.map((c) => (
-            <Card key={c.id} className="flex items-center justify-between gap-4 p-4">
+            <Card key={c.id} className="flex flex-wrap items-center justify-between gap-4 p-4">
               <div className="min-w-0">
                 <p className="truncate font-bold text-ink">{c.title}</p>
                 <p className="text-sm text-slate">
@@ -728,7 +728,7 @@ function AiUsageTab() {
 
       <div className="mt-6 space-y-2">
         {summary.byFeature.map((f) => (
-          <Card key={f.featureKey} className="flex items-center justify-between p-4">
+          <Card key={f.featureKey} className="flex flex-wrap items-center justify-between gap-3 p-4">
             <div className="flex items-center gap-3">
               <Sparkles className="h-4 w-4 text-marker-dark" />
               <p className="font-bold text-ink">{featureLabels[f.featureKey] ?? f.featureKey}</p>
@@ -769,7 +769,7 @@ function AuditLogsTab() {
   return (
     <div className="space-y-2">
       {logs.map((log) => (
-        <Card key={log.id} className="flex items-center justify-between p-4">
+        <Card key={log.id} className="flex flex-wrap items-center justify-between gap-3 p-4">
           <div className="flex items-center gap-3">
             <ScrollText className="h-4 w-4 text-slate" />
             <div>
@@ -801,13 +801,13 @@ export function AdminDashboardPage() {
     <div className="mx-auto max-w-5xl">
       <h1 className="font-display text-2xl font-extrabold text-ink">{t("sidebar.adminPanel")}</h1>
 
-      <div className="mt-6 mb-6 flex gap-2 border-b border-ink/10">
+      <div className="mt-6 mb-6 flex gap-2 overflow-x-auto border-b border-ink/10">
         {visibleTabs.map((tabItem) => (
           <button
             key={tabItem.key}
             onClick={() => setTab(tabItem.key)}
             className={clsx(
-              "px-4 py-2.5 text-sm font-bold border-b-2 -mb-px transition-colors",
+              "shrink-0 whitespace-nowrap px-4 py-2.5 text-sm font-bold border-b-2 -mb-px transition-colors",
               tab === tabItem.key ? "border-marker text-ink" : "border-transparent text-slate hover:text-ink"
             )}
           >

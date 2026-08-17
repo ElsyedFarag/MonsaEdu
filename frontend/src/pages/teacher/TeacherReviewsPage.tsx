@@ -54,7 +54,7 @@ export function TeacherReviewsPage() {
         <div className="space-y-3">
           {reviews.items.map((r) => (
             <Card key={r.id} className="p-4">
-              <div className="flex items-center justify-between">
+              <div className="flex flex-wrap items-center justify-between gap-3">
                 <div className="flex items-center gap-2">
                   <span className="flex h-9 w-9 items-center justify-center rounded-full bg-marker/20 font-display font-bold text-ink">
                     {r.studentName.charAt(0)}

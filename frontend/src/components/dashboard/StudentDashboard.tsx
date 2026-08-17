@@ -194,7 +194,7 @@ export function StudentDashboard() {
       {/* استكمال آخر درس */}
       {continueSubscription && (
         <Link to={`/dashboard/lessons/${continueSubscription.nextLessonId}/watch`}>
-          <Card className="flex items-center justify-between p-5 transition hover:border-marker">
+          <Card className="flex flex-wrap items-center justify-between gap-3 p-5 transition hover:border-marker">
             <div className="flex items-center gap-3">
               <span className="flex h-11 w-11 items-center justify-center rounded-full bg-marker/20 text-marker-dark">
                 <PlayCircle className="h-5 w-5" />
@@ -220,7 +220,7 @@ export function StudentDashboard() {
           {/* الحصة الجاية */}
           {upcomingSession && (
             <Link to={`/dashboard/my-courses/${upcomingSession.courseId}/live`}>
-              <Card className="flex items-center justify-between p-5 transition hover:border-marker">
+              <Card className="flex flex-wrap items-center justify-between gap-3 p-5 transition hover:border-marker">
                 <div className="flex items-center gap-3">
                   <span className="flex h-11 w-11 items-center justify-center rounded-full bg-pine-light text-pine">
                     <Radio className="h-5 w-5" />

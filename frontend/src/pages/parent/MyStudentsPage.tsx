@@ -173,7 +173,7 @@ export function MyStudentsPage() {
       ) : (
         <div className="space-y-3">
           {students.map((s) => (
-            <Card key={s.studentId} className="flex items-center justify-between p-5">
+            <Card key={s.studentId} className="flex flex-wrap items-center justify-between gap-3 p-5">
               <div>
                 <h3 className="font-display text-lg font-bold text-ink">{s.studentName}</h3>
                 <p className="mt-1 text-sm text-slate">{s.gradeName}</p>

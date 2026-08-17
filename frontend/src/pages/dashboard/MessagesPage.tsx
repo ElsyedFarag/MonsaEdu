@@ -1,7 +1,7 @@
 import { type FormEvent, useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { MessageCircle, Plus, Send } from "lucide-react";
+import { ArrowLeft, ArrowRight, MessageCircle, Plus, Send } from "lucide-react";
 import {
   fetchContacts,
   fetchConversationMessages,
@@ -174,8 +174,10 @@ export function MessagesPage() {
       </div>
 
       <Card className="grid h-[calc(100vh-220px)] min-h-[420px] grid-cols-1 overflow-hidden md:grid-cols-[280px_1fr]">
-        {/* قائمة المحادثات */}
-        <div className="flex flex-col border-e border-ink/10">
+        {/* قائمة المحادثات - على الموبايل بتظهر لوحدها وتختفي لما محادثة تتفتح (والعكس)، عشان
+            المساحة الرأسية المحدودة للكارت متتقسمش بين اللستة والدردشة في نفس الوقت. من md
+            لفوق الاتنين ظاهرين جنب بعض دايمًا زي التصميم الأصلي */}
+        <div className={`${activeId ? "hidden md:flex" : "flex"} flex-col border-e border-ink/10`}>
           <div className="flex-1 overflow-y-auto">
             {isLoadingList ? (
               <div className="flex justify-center py-8">
@@ -213,7 +215,7 @@ export function MessagesPage() {
         </div>
 
         {/* شاشة الدردشة */}
-        <div className="flex min-w-0 flex-col">
+        <div className={`${activeId ? "flex" : "hidden md:flex"} min-w-0 flex-col`}>
           {!activeId ? (
             <div className="flex flex-1 flex-col items-center justify-center gap-2 text-slate">
               <MessageCircle className="h-10 w-10" />
@@ -221,8 +223,19 @@ export function MessagesPage() {
             </div>
           ) : (
             <>
-              <div className="border-b border-ink/10 p-4">
-                <p className="font-display font-bold text-ink">{activeConversation?.otherUserName ?? "..."}</p>
+              <div className="flex items-center gap-2 border-b border-ink/10 p-4">
+                {/* زرار الرجوع للستة المحادثات - ظاهر بس على الموبايل، لأن من md لفوق اللستة
+                    ظاهرة أصلًا جنب الدردشة ومحتاجاش رجوع */}
+                <button
+                  type="button"
+                  onClick={() => setSearchParams({})}
+                  aria-label={t("messagesPage.title")}
+                  className="-ms-1.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-ink hover:bg-ink/5 md:hidden"
+                >
+                  <ArrowLeft className="h-5 w-5 rtl:hidden" />
+                  <ArrowRight className="hidden h-5 w-5 rtl:block" />
+                </button>
+                <p className="truncate font-display font-bold text-ink">{activeConversation?.otherUserName ?? "..."}</p>
               </div>
 
               <div ref={scrollRef} className="flex-1 space-y-3 overflow-y-auto p-4">

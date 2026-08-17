@@ -116,7 +116,7 @@ export function CourseAnalyticsPage() {
                 <button
                   key={s.studentId}
                   onClick={() => setSelectedStudent({ id: s.studentId, name: s.studentName })}
-                  className="flex w-full items-center justify-between rounded-xl bg-ink/5 p-4 text-start transition-colors hover:bg-ink/10"
+                  className="flex w-full flex-wrap items-center justify-between gap-2 rounded-xl bg-ink/5 p-4 text-start transition-colors hover:bg-ink/10"
                 >
                   <div>
                     <p className="font-bold text-ink">{s.studentName}</p>

@@ -64,7 +64,7 @@ export function CourseLessonsPage() {
           {lessons.map((lesson) =>
             lesson.canWatch ? (
               <Link key={lesson.id} to={`/dashboard/lessons/${lesson.id}/watch`}>
-                <Card className="flex items-center justify-between p-4 transition-colors hover:bg-ink/5">
+                <Card className="flex flex-wrap items-center justify-between gap-3 p-4 transition-colors hover:bg-ink/5">
                   <div className="flex items-center gap-3">
                     {lesson.isCompleted ? (
                       <CheckCircle2 className="h-5 w-5 text-pine" />
@@ -85,7 +85,7 @@ export function CourseLessonsPage() {
                 </Card>
               </Link>
             ) : (
-              <Card key={lesson.id} className="flex items-center justify-between p-4 opacity-60">
+              <Card key={lesson.id} className="flex flex-wrap items-center justify-between gap-3 p-4 opacity-60">
                 <div className="flex items-center gap-3">
                   <Lock className="h-5 w-5 text-slate" />
                   <span className="font-bold text-ink">{lesson.title}</span>

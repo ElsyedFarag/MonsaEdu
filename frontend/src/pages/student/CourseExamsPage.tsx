@@ -54,7 +54,7 @@ export function CourseExamsPage() {
             const alreadyDone = exam.myAttemptStatus === "Submitted" || exam.myAttemptStatus === "Graded";
 
             return (
-              <Card key={exam.examId} className="flex items-center justify-between p-5">
+              <Card key={exam.examId} className="flex flex-wrap items-center justify-between gap-3 p-5">
                 <div>
                   <h3 className="font-display text-lg font-bold text-ink">{exam.title}</h3>
                   <p className="mt-1 flex items-center gap-1.5 text-sm text-slate">

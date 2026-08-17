@@ -98,7 +98,14 @@ public class PaymobGatewayClient : IPaymentGatewayClient
             }, cancellationToken);
         var paymentToken = await ReadRequiredStringAsync(keyResponse, "token", cancellationToken);
 
-        var redirectUrl = $"https://accept.paymob.com/api/acceptance/iframes/{_settings.IframeId}?payment_token={paymentToken}";
+        // لازم نستخدم iframe مطابق لطريقة الدفع المُختارة، مش iframe ثابت لكل الحالات - غير كده
+        // الواجهة اللي بتظهر للمستخدم هتبقى دايمًا واجهة الطريقة اللي اتربط بيها الـ iframe الثابت
+        // (مثلًا بطاقة) حتى لو المستخدم اختار محفظة إلكترونية أو فودافون كاش
+        if (!_settings.IframeIds.TryGetValue(request.Method.ToString(), out var iframeId))
+            throw new InvalidOperationException(
+                $"لا يوجد iframe مُعرّف لطريقة الدفع '{request.Method}' في إعدادات PaymentGateway:IframeIds");
+
+        var redirectUrl = $"https://accept.paymob.com/api/acceptance/iframes/{iframeId}?payment_token={paymentToken}";
         return new PaymentCheckoutSession(redirectUrl);
     }
 

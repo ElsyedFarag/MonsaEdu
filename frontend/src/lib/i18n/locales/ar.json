@@ -185,7 +185,9 @@
     "searchMinChars": "اكتب حرفين على الأقل",
     "searchCoursesGroup": "المواد",
     "searchTeachersGroup": "المدرّسين",
-    "searchViewAll": "عرض كل نتائج \"{{term}}\""
+    "searchViewAll": "عرض كل نتائج \"{{term}}\"",
+    "openMenu": "فتح القائمة",
+    "closeMenu": "إغلاق القائمة"
   },
   "sidebar": {
     "dashboard": "لوحتي",

@@ -600,7 +600,7 @@ function PaymentMethodsSettings() {
       {error && <p className="text-sm text-clay">{error}</p>}
       {settings.map((s) => (
         <Card key={s.method} className="p-5">
-          <div className="flex items-center justify-between">
+          <div className="flex flex-wrap items-center justify-between gap-3">
             <label className="flex items-center gap-2.5 font-display font-bold text-ink">
               <input
                 type="checkbox"
@@ -761,7 +761,7 @@ function AdsSettings() {
       ) : (
         <div className="space-y-2">
           {ads.map((ad) => (
-            <Card key={ad.id} className="flex items-center justify-between gap-4 p-4">
+            <Card key={ad.id} className="flex flex-wrap items-center justify-between gap-4 p-4">
               <div className="flex min-w-0 items-center gap-3">
                 {ad.imageUrl && (
                   <img src={ad.imageUrl} alt={ad.title} className="h-12 w-20 shrink-0 rounded-lg object-cover" />

@@ -110,7 +110,7 @@ export function GamificationPage() {
 
       {/* لوحة الصدارة */}
       <section className="mt-8">
-        <div className="flex items-center justify-between">
+        <div className="flex flex-wrap items-center justify-between gap-3">
           <h2 className="font-display text-lg font-bold text-ink">{t("gamification.leaderboard")}</h2>
           <div className="flex gap-1 rounded-lg bg-paper-dim p-1">
             <button

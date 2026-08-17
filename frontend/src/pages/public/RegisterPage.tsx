@@ -131,7 +131,7 @@ export function RegisterPage() {
         ))}
       </div>
 
-      <Card className="p-8">
+      <Card className="p-6 sm:p-8">
         <form onSubmit={handleSubmit} className="flex flex-col gap-5">
           <Input
             label={t("auth.register.fullName")}
