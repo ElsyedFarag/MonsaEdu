@@ -10,9 +10,17 @@ const toneClasses: Record<Tone, string> = {
   danger: "bg-clay-light text-clay",
 };
 
-export function Badge({ tone = "neutral", children }: { tone?: Tone; children: ReactNode }) {
+export function Badge({
+  tone = "neutral",
+  children,
+  className,
+}: {
+  tone?: Tone;
+  children: ReactNode;
+  className?: string;
+}) {
   return (
-    <span className={clsx("inline-flex items-center rounded-full px-3 py-1 text-xs font-bold", toneClasses[tone])}>
+    <span className={clsx("inline-flex items-center rounded-full px-3 py-1 text-xs font-bold", toneClasses[tone], className)}>
       {children}
     </span>
   );

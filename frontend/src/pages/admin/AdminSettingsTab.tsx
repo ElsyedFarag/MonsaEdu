@@ -684,7 +684,7 @@ function AdFormModal({ ad, onClose, onSaved }: { ad: AdItem | null; onClose: () 
         <Input label={t("adminSettings.imageUrl")} name="imageUrl" value={imageUrl} onChange={(e) => setImageUrl(e.target.value)} placeholder="https://..." />
         <Input label={t("adminSettings.clickThroughLink")} name="clickThroughLink" value={linkUrl} onChange={(e) => setLinkUrl(e.target.value)} placeholder="https://..." />
 
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <Input label={t("adminSettings.startDateOptional")} name="startDateOptional" type="date" value={startDate} onChange={(e) => setStartDate(e.target.value)} />
           <Input label={t("adminSettings.endDateOptional")} name="endDateOptional" type="date" value={endDate} onChange={(e) => setEndDate(e.target.value)} />
         </div>
@@ -840,7 +840,7 @@ function CouponFormModal({ courses, onClose, onSaved }: { courses: CourseForRevi
           required
         />
 
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <Select label={t("adminSettings.discountType")} name="discountType" value={discountType} onChange={(e) => setDiscountType(e.target.value as DiscountType)}>
             <option value="Percentage">{t("adminSettings.percentage")}</option>
             <option value="Fixed">{t("adminSettings.fixedAmount")}</option>
@@ -866,7 +866,7 @@ function CouponFormModal({ courses, onClose, onSaved }: { courses: CourseForRevi
           ))}
         </Select>
 
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <Input
             label={t("adminSettings.maxUsageOptional")} name="maxUsageOptional"
             type="number"
@@ -983,13 +983,13 @@ export function AdminSettingsTab() {
 
   return (
     <div>
-      <div className="mb-5 flex gap-2">
+      <div className="mb-5 flex gap-2 overflow-x-auto pb-1">
         {subTabs.map((tabItem) => (
           <button
             key={tabItem.key}
             onClick={() => setSubTab(tabItem.key)}
             className={clsx(
-              "flex items-center gap-2 rounded-full px-4 py-2 text-sm font-bold transition-colors",
+              "flex shrink-0 items-center gap-2 whitespace-nowrap rounded-full px-4 py-2 text-sm font-bold transition-colors",
               subTab === tabItem.key ? "bg-ink text-paper" : "bg-ink/5 text-ink hover:bg-ink/10"
             )}
           >

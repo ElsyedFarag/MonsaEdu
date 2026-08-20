@@ -91,6 +91,17 @@ h1, h2, h3, h4, .font-display {
   transform: rotate(-0.6deg);
 }
 
+/* إخفاء شريط التمرير مع الإبقاء على إمكانية السحب/التمرير - يُستخدم في تابات لوحة الأدمن وأي قوائم أفقية تمريرية */
+.scroll-fade-x {
+  scrollbar-width: none; /* Firefox */
+  -ms-overflow-style: none; /* IE/Edge القديم */
+  -webkit-mask-image: linear-gradient(to right, transparent 0, black 16px, black calc(100% - 16px), transparent 100%);
+  mask-image: linear-gradient(to right, transparent 0, black 16px, black calc(100% - 16px), transparent 100%);
+}
+.scroll-fade-x::-webkit-scrollbar {
+  display: none; /* Chrome/Safari/Edge الحديث */
+}
+
 /* منع القفشة البصرية عند التنقل بالكيبورد */
 :focus-visible {
   outline: 3px solid var(--color-marker);

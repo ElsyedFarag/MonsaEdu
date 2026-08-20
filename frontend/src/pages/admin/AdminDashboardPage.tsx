@@ -152,21 +152,24 @@ function UsersTab() {
           e.preventDefault();
           load();
         }}
-        className="mb-4 flex gap-2"
+        className="mb-4 flex flex-col gap-2 sm:flex-row"
       >
         <Input value={search} onChange={(e) => setSearch(e.target.value)} placeholder={t("adminDashboard.searchPlaceholder")} className="flex-1" />
-        <Button type="submit" size="sm">
-          {t("adminDashboard.search")}
-        </Button>
-        <Button
-          type="button"
-          size="sm"
-          variant="ghost"
-          onClick={() => downloadFile("/admin/users/export", { search: search || undefined }, `users-${Date.now()}.csv`)}
-        >
-          <Download className="h-4 w-4" />
-          {t("adminDashboard.exportCsv")}
-        </Button>
+        <div className="flex gap-2">
+          <Button type="submit" size="sm" className="flex-1 sm:flex-initial">
+            {t("adminDashboard.search")}
+          </Button>
+          <Button
+            type="button"
+            size="sm"
+            variant="ghost"
+            className="flex-1 sm:flex-initial"
+            onClick={() => downloadFile("/admin/users/export", { search: search || undefined }, `users-${Date.now()}.csv`)}
+          >
+            <Download className="h-4 w-4" />
+            {t("adminDashboard.exportCsv")}
+          </Button>
+        </div>
       </form>
 
       {isLoading ? (
@@ -176,14 +179,14 @@ function UsersTab() {
       ) : (
         <div className="space-y-2">
           {users.map((user) => (
-            <Card key={user.id} className="flex flex-wrap items-center justify-between gap-3 p-4">
-              <div>
-                <p className="font-bold text-ink">{user.fullName}</p>
-                <p className="text-sm text-slate">
+            <Card key={user.id} className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
+              <div className="min-w-0">
+                <p className="truncate font-bold text-ink">{user.fullName}</p>
+                <p className="truncate text-sm text-slate">
                   {user.email ?? user.phone} · {user.roles.join(t("adminDashboard.listSeparator"))}
                 </p>
               </div>
-              <div className="flex items-center gap-3">
+              <div className="flex items-center justify-between gap-3 sm:justify-end">
                 <Badge tone={user.isActive ? "success" : "danger"}>{user.isActive ? t("adminDashboard.active") : t("adminDashboard.banned")}</Badge>
                 <Button size="sm" variant={user.isActive ? "danger" : "secondary"} onClick={() => handleToggle(user)}>
                   {user.isActive ? t("adminDashboard.ban") : t("adminDashboard.activate")}
@@ -801,7 +804,7 @@ export function AdminDashboardPage() {
     <div className="mx-auto max-w-5xl">
       <h1 className="font-display text-2xl font-extrabold text-ink">{t("sidebar.adminPanel")}</h1>
 
-      <div className="mt-6 mb-6 flex gap-2 overflow-x-auto border-b border-ink/10">
+      <div className="mt-6 mb-6 flex gap-2 overflow-x-auto scroll-fade-x border-b border-ink/10">
         {visibleTabs.map((tabItem) => (
           <button
             key={tabItem.key}

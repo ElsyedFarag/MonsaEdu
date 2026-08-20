@@ -65,7 +65,7 @@ export function NotificationBell() {
       </button>
 
       {isOpen && (
-        <div className="absolute end-0 z-40 mt-2 w-80 rounded-xl border border-ink/10 bg-surface p-2 shadow-lg">
+        <div className="absolute end-0 z-40 mt-2 w-80 max-w-[90vw] rounded-xl border border-ink/10 bg-surface p-2 shadow-lg">
           <div className="flex items-center justify-between px-2 py-1.5">
             <span className="text-sm font-bold text-ink">{t("notifications.title")}</span>
             {unreadCount > 0 && (

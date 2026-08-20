@@ -82,12 +82,12 @@ export const CourseCard = memo(function CourseCard({ course }: { course: CourseC
             </div>
           )}
 
-          <div className="mt-3 flex items-center justify-between border-t border-ink/10 pt-3">
-            <span className="flex items-center gap-1.5 text-sm text-slate">
-              <User2 className="h-4 w-4" />
-              {course.teacherName}
+          <div className="mt-3 flex items-center justify-between gap-2 border-t border-ink/10 pt-3">
+            <span className="flex min-w-0 items-center gap-1.5 text-sm text-slate">
+              <User2 className="h-4 w-4 shrink-0" />
+              <span className="truncate">{course.teacherName}</span>
             </span>
-            <span className="font-display font-extrabold text-ink">
+            <span className="shrink-0 font-display font-extrabold text-ink">
               {course.price === 0 ? t("courseCard.free") : t("courseCard.egp", { price: course.price })}
             </span>
           </div>

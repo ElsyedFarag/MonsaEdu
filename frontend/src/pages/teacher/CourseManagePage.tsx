@@ -102,7 +102,7 @@ function EditCourseModal({ course, onClose, onSaved }: { course: CourseDetails; 
           value={coverImageUrl}
           onChange={setCoverImageUrl}
         />
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <Select label={t("teacherCourses.grade")} name="grade" value={gradeId} onChange={(e) => setGradeId(e.target.value)} required>
             {grades.map((g) => (
               <option key={g.id} value={g.id}>
@@ -591,16 +591,16 @@ function AttendanceModal({ liveSessionId, sessionTitle, onClose }: { liveSession
         <div className="flex flex-col gap-4">
           <div className="max-h-96 space-y-2 overflow-y-auto">
             {roster.map((entry) => (
-              <div key={entry.studentId} className="flex items-center justify-between gap-3 rounded-lg bg-ink/5 p-3">
-                <div>
-                  <p className="font-bold text-ink">{entry.studentName}</p>
+              <div key={entry.studentId} className="flex flex-col gap-2 rounded-lg bg-ink/5 p-3 sm:flex-row sm:items-center sm:justify-between">
+                <div className="min-w-0">
+                  <p className="truncate font-bold text-ink">{entry.studentName}</p>
                   {entry.joinedAt && (
                     <p className="text-xs text-slate">
                       {t("courseManage.joinedAt", { time: new Date(entry.joinedAt).toLocaleTimeString(i18n.language === "ar" ? "ar-EG" : "en-US") })}
                     </p>
                   )}
                 </div>
-                <div className="flex gap-1.5">
+                <div className="flex flex-wrap gap-1.5">
                   {statusOptions.map((opt) => (
                     <button
                       key={opt.value}
@@ -721,17 +721,17 @@ export function CourseManagePage() {
 
   return (
     <div className="mx-auto max-w-4xl">
-      <div className="flex items-start justify-between gap-4">
-        <div>
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+        <div className="min-w-0">
           <p className="text-xs font-bold text-marker-dark">{course.subjectName}</p>
-          <h1 className="mt-1 font-display text-2xl font-extrabold text-ink">{course.title}</h1>
+          <h1 className="mt-1 break-words font-display text-2xl font-extrabold text-ink">{course.title}</h1>
           <div className="mt-2">
             <Badge tone={course.isPublished ? "success" : "warning"}>
               {course.isPublished ? t("teacherCourses.published") : t("teacherCourses.underReview")}
             </Badge>
           </div>
         </div>
-        <div className="flex shrink-0 items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2 sm:shrink-0">
           <Link to={`/dashboard/courses/${id}/analytics`}>
             <Button size="sm" variant="ghost">
               <BarChart3 className="h-4 w-4" />
@@ -750,7 +750,7 @@ export function CourseManagePage() {
       </div>
       {deleteError && <p className="mt-2 text-sm text-clay">{deleteError}</p>}
 
-      <div className="mt-6 mb-6 flex gap-2 overflow-x-auto border-b border-ink/10">
+      <div className="mt-6 mb-6 flex gap-2 overflow-x-auto scrollbar-hide fade-edges-x border-b border-ink/10">
         {tabs.map((tabItem) => (
           <button
             key={tabItem.key}
@@ -776,17 +776,17 @@ export function CourseManagePage() {
           <div className="space-y-2">
             {course.lessons.map((lesson) => (
               <Card key={lesson.id} className="flex items-center gap-3 p-4">
-                {lesson.isFreePreview ? <PlayCircle className="h-5 w-5 text-pine" /> : <Lock className="h-5 w-5 text-slate" />}
-                <span className="flex-1 font-bold text-ink">{lesson.title}</span>
+                {lesson.isFreePreview ? <PlayCircle className="h-5 w-5 shrink-0 text-pine" /> : <Lock className="h-5 w-5 shrink-0 text-slate" />}
+                <span className="min-w-0 flex-1 truncate font-bold text-ink">{lesson.title}</span>
                 <button
                   onClick={() => setLessonModal(lesson)}
-                  className="rounded p-1.5 text-slate hover:bg-ink/10 hover:text-ink"
+                  className="shrink-0 rounded p-1.5 text-slate hover:bg-ink/10 hover:text-ink"
                 >
                   <Pencil className="h-4 w-4" />
                 </button>
                 <button
                   onClick={() => handleDeleteLesson(lesson.id)}
-                  className="rounded p-1.5 text-slate hover:bg-clay/10 hover:text-clay"
+                  className="shrink-0 rounded p-1.5 text-slate hover:bg-clay/10 hover:text-clay"
                 >
                   <Trash2 className="h-4 w-4" />
                 </button>
