@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { ChevronLeft, ChevronRight, CheckCircle2, FileDown, Lock, Sparkles } from "lucide-react";
 import { fetchLessonWatch, summarizeLesson, updateLessonProgress } from "../../lib/api/lessons";
 import { useHlsVideoSource } from "../../lib/hooks/useHlsVideoSource";
+import { getEmbeddableVideo } from "../../lib/video";
 import { getApiErrorMessage } from "../../lib/api/client";
 import type { LessonWatch } from "../../types/course";
 import { Card } from "../../components/ui/Card";
@@ -35,7 +36,11 @@ export function LessonWatchPage() {
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const lastReportedSecondRef = useRef(0);
 
-  useHlsVideoSource(videoRef, lesson?.videoUrl);
+  // روابط يوتيوب/فيميو (رابط خارجي بيتلصق بدل رفع ملف - راجع CourseManagePage.tsx) لازم
+  // تتعرض جوه iframe مش عنصر <video> عادي، عشان كده مش بنوصّلها بـuseHlsVideoSource خالص
+  const embeddableVideo = lesson?.videoUrl ? getEmbeddableVideo(lesson.videoUrl) : null;
+
+  useHlsVideoSource(videoRef, embeddableVideo ? null : lesson?.videoUrl);
 
   useEffect(() => {
     if (!lessonId) return;
@@ -133,7 +138,16 @@ export function LessonWatchPage() {
       <h1 className="mt-1 font-display text-2xl font-extrabold text-ink">{lesson.title}</h1>
 
       <Card className="mt-6 overflow-hidden p-0">
-        {lesson.videoUrl ? (
+        {embeddableVideo ? (
+          <iframe
+            key={lesson.id}
+            src={embeddableVideo.embedUrl}
+            title={lesson.title}
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+            allowFullScreen
+            className="aspect-video w-full border-0 bg-ink"
+          />
+        ) : lesson.videoUrl ? (
           <video
             key={lesson.id}
             ref={videoRef}
