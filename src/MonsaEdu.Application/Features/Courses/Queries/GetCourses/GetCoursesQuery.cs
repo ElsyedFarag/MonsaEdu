@@ -29,7 +29,31 @@ public class GetCoursesQueryHandler : IRequestHandler<GetCoursesQuery, List<Cour
             .AsQueryable();
 
         if (request.GradeId.HasValue) query = query.Where(c => c.GradeId == request.GradeId);
-        if (request.SubjectId.HasValue) query = query.Where(c => c.SubjectId == request.SubjectId);
+
+        if (request.SubjectId.HasValue)
+        {
+            if (request.GradeId.HasValue)
+            {
+                // في وجود فلتر مرحلة، الـSubjectId جاي من دروب داون محمّل خصيصًا لهذه المرحلة، فمطابقة
+                // الـId مباشرة كافية وصحيحة
+                query = query.Where(c => c.SubjectId == request.SubjectId);
+            }
+            else
+            {
+                // في وضع "كل المراحل" الدروب داون بيرجّع اسم مادة واحد ممثّلًا بـId مرحلة واحدة بس
+                // (راجع GetSubjectsQuery)، فلازم نطابق بالاسم عشان نلاقي كورسات المادة دي في كل
+                // المراحل مش بس في المرحلة اللي الـId التمثيلي تبعها
+                var subjectName = await _db.Subjects
+                    .Where(s => s.Id == request.SubjectId)
+                    .Select(s => s.Name)
+                    .FirstOrDefaultAsync(cancellationToken);
+
+                query = subjectName != null
+                    ? query.Where(c => c.Subject.Name == subjectName)
+                    : query.Where(c => c.SubjectId == request.SubjectId);
+            }
+        }
+
         if (request.TeacherId.HasValue) query = query.Where(c => c.TeacherId == request.TeacherId);
 
         if (!string.IsNullOrWhiteSpace(request.Search))
